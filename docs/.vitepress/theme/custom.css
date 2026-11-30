@@ -1,0 +1,367 @@
+/*
+ * Solar orange from the Home Assistant Solis icon (#e88020), darkened so
+ * text and buttons meet WCAG 2.2 AA (4.5:1) on white. Sky blue is the
+ * SolisCloud path, so it stays distinct from the local-stick orange and
+ * from the yellow Buy Me a Coffee button.
+ * https://vitepress.dev/guide/extending-default-theme#customizing-css
+ */
+:root {
+  --vp-c-brand-1: #b06118;
+  --vp-c-brand-2: #c56a1c;
+  --vp-c-brand-3: #b06118;
+  --vp-c-brand-soft: rgba(176, 97, 24, 0.14);
+  --sol-cloud: #0369a1;
+  --sol-line: #94a3b8;
+  --sol-surface: #f8fafc;
+
+  --vp-button-brand-hover-bg: #8f420c;
+  --vp-button-brand-active-bg: #7c2d12;
+  --vp-code-color: #8f420c;
+
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: linear-gradient(120deg, #8f420c 15%, #b06118 55%, #c2410c);
+}
+
+.dark {
+  --vp-c-brand-1: #e88020;
+  --vp-c-brand-2: #f0a04a;
+  --vp-c-brand-3: #b06118;
+  --vp-c-brand-soft: rgba(232, 128, 32, 0.18);
+  --sol-cloud: #38bdf8;
+  --sol-line: #64748b;
+  --sol-surface: #202127;
+
+  --vp-home-hero-name-background: linear-gradient(120deg, #f6b56a 10%, #e88020 62%, #fbbf24);
+
+  --vp-button-brand-bg: #b06118;
+  --vp-button-brand-text: #fff;
+  --vp-button-brand-hover-bg: #8f420c;
+  --vp-button-brand-hover-text: #fff;
+  --vp-button-brand-active-bg: #7c2d12;
+  --vp-button-brand-active-text: #fff;
+  --vp-code-color: #f0a04a;
+}
+
+/* The default code-language label and tinted callout code fall below 4.5:1. */
+.vp-doc [class*="language-"] > span.lang {
+  color: var(--vp-c-text-2);
+}
+
+.vp-doc .custom-block code {
+  color: #7c2d12;
+}
+
+.dark .vp-doc .custom-block code {
+  color: var(--vp-c-text-1);
+}
+
+:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Home hero: smaller, balanced headline; text before the picture on narrow screens. */
+.VPHero .name,
+.VPHero .text {
+  text-wrap: balance;
+}
+
+.VPHero .name {
+  font-size: clamp(32px, 4.4vw, 48px) !important;
+  line-height: 1.15 !important;
+}
+
+.VPHero .text {
+  font-size: clamp(26px, 3.8vw, 44px) !important;
+  line-height: 1.2 !important;
+}
+
+.VPHero .tagline {
+  text-wrap: pretty;
+}
+
+@media (max-width: 959px) {
+  .VPHero .image {
+    order: 2;
+    margin: 32px 0 0 !important;
+  }
+
+  .VPHero .image-container {
+    width: 100% !important;
+    height: auto !important;
+    transform: none !important;
+  }
+}
+
+@media (min-width: 960px) {
+  .VPHero .image .sol-hero {
+    width: min(100%, 480px);
+  }
+}
+
+/* Feature cards: two per row on tablets, links pinned to the bottom. */
+.VPFeature .box {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.VPFeature .link-text {
+  margin-top: auto;
+}
+
+@media (min-width: 640px) and (max-width: 959px) {
+  .VPFeatures .item.grid-6 {
+    width: 50% !important;
+  }
+}
+
+/* Screenshots: keep them inside the column and give them a frame. */
+.vp-doc img {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+}
+
+.vp-doc a > img {
+  border: 0;
+  border-radius: 0;
+}
+
+/* Screenshots open full size when tapped (see theme/index.ts). */
+.vp-doc img:not(a img) {
+  cursor: zoom-in;
+}
+
+/* Wide tables scroll inside the page instead of widening it on phones. */
+.vp-doc table {
+  display: block;
+  overflow-x: auto;
+}
+
+.vp-doc td {
+  vertical-align: top;
+}
+
+@media (max-width: 639px) {
+  .vp-doc table {
+    font-size: 14px;
+  }
+
+  .vp-doc th,
+  .vp-doc td {
+    min-width: 6.5rem;
+    padding: 8px 10px;
+  }
+
+  .vp-doc th:last-child,
+  .vp-doc td:last-child {
+    min-width: 11rem;
+  }
+
+  .vp-doc h2 code,
+  .vp-doc h3 code {
+    overflow-wrap: anywhere;
+  }
+
+  .vp-doc h2 > code,
+  .vp-doc h3 > code {
+    font-size: 0.78em;
+  }
+}
+
+.vp-doc p > img + img,
+.vp-doc p > a + a > img {
+  margin-top: 12px;
+}
+
+/* Home page: a row of plain facts under the features. */
+.sol-proof {
+  margin-top: 8px;
+}
+
+.sol-proof ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  justify-content: center;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sol-proof li {
+  display: block;
+  text-align: center;
+  margin: 0;
+  padding: 4px 12px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 999px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.sol-proof li:has(img) {
+  display: flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+}
+
+.vp-doc .sol-proof img {
+  display: block;
+  border: 0;
+  border-radius: 0;
+}
+
+/* Home page: screenshot gallery. */
+.sol-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin: 16px 0 8px;
+}
+
+.sol-gallery figure {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+}
+
+.vp-doc .sol-gallery img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: top;
+  background: var(--vp-c-bg-soft);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+}
+
+.sol-gallery figcaption {
+  color: var(--vp-c-text-2);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* Home page: closing call to action. */
+.sol-cta p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 32px 0;
+}
+
+.vp-doc a.sol-button {
+  display: inline-block;
+  padding: 0 20px;
+  border: 1px solid var(--vp-c-brand-3);
+  border-radius: 20px;
+  background: var(--vp-c-brand-3);
+  color: #fff;
+  font-weight: 600;
+  line-height: 38px;
+  text-decoration: none;
+}
+
+.vp-doc a.sol-button:hover {
+  border-color: #8f420c;
+  background: #8f420c;
+  color: #fff;
+}
+
+.vp-doc a.sol-button-alt {
+  border-color: var(--vp-c-divider);
+  background: var(--vp-c-default-soft);
+  color: var(--vp-c-text-1);
+}
+
+.vp-doc a.sol-button-alt:hover {
+  border-color: var(--vp-c-brand-1);
+  background: var(--vp-c-default-soft);
+  color: var(--vp-c-brand-1);
+}
+
+/*
+ * Phones and tablets: the default theme sets the Menu bar in 12px text and
+ * the sidebar and outline rows at 32px. Raise the text and give every
+ * navigation row a 44px tap target (Apple HIG 44pt, WCAG 2.5.5 44px).
+ * Below 960px is where the theme swaps in the local nav bar.
+ */
+@media (max-width: 959px) {
+  .VPLocalNav .menu {
+    padding-top: 12px;
+    padding-bottom: 12px;
+    font-size: 15px;
+  }
+
+  .VPLocalNav .menu-icon {
+    font-size: 18px;
+  }
+
+  .VPLocalNavOutlineDropdown {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  .VPLocalNavOutlineDropdown > button,
+  .VPLocalNavOutlineDropdown > button .menu-text {
+    min-height: 48px;
+    font-size: 15px;
+  }
+
+  .VPLocalNavOutlineDropdown .items .outline-link {
+    padding-top: 6px;
+    padding-bottom: 6px;
+    font-size: 16px;
+  }
+
+  .VPLocalNavOutlineDropdown .items .top-link {
+    font-size: 16px;
+  }
+
+  .VPSidebarItem .item > .link > .text,
+  .VPSidebarItem .item > .text {
+    padding: 10px 0;
+    font-size: 16px;
+  }
+
+  .VPSidebarItem .item > .caret {
+    width: 44px;
+    height: 44px;
+    margin-right: -10px;
+  }
+
+  .VPSidebarItem.level-0 {
+    padding-bottom: 16px;
+  }
+
+  .VPNavScreenMenuLink,
+  .VPNavScreenMenuGroup .button {
+    font-size: 16px !important;
+  }
+
+  .VPNavScreenAppearance .text {
+    font-size: 14px !important;
+  }
+
+  .VPNavScreen .VPSocialLink {
+    width: 44px;
+    height: 44px;
+  }
+
+  .VPDocFooter .desc {
+    font-size: 13px;
+  }
+
+  .VPDocFooter .edit-link-button {
+    padding: 6px 0;
+  }
+
+  .VPHero .actions .VPButton.medium {
+    line-height: 42px;
+  }
+}
