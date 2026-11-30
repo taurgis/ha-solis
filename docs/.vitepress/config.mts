@@ -43,11 +43,6 @@ export default defineConfig({
     ],
     socialLinks: [
       { icon: "github", link: "https://github.com/taurgis/ha-solis" },
-      {
-        icon: "buymeacoffee",
-        link: "https://buymeacoffee.com/taurgis",
-        ariaLabel: "Buy Me a Coffee",
-      },
     ],
   },
 });
