@@ -1,5 +1,7 @@
 # Solis
 
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/taurgis)
+
 Home Assistant integration for Solis inverters.
 
 - Reads your inverter, battery and plant from the SolisCloud API, from the
@@ -167,3 +169,10 @@ plant device yourself.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Research notes on the SolisCloud API
 and the local protocols are under [docs/research](docs/research/solis-api.md).
+
+## Support
+
+If this integration is useful, you can
+[buy me a coffee](https://buymeacoffee.com/taurgis).
+
+[![Buy Me a Coffee](https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png)](https://buymeacoffee.com/taurgis)
