@@ -3,6 +3,11 @@ import { defineConfig } from "vitepress";
 export default defineConfig({
   title: "Solis",
   description: "Solis inverters in Home Assistant, from SolisCloud or a local stick",
+  // Custom domain https://solis.rhino-inquisitor.com, served from the site root.
+  base: "/",
+  sitemap: {
+    hostname: "https://solis.rhino-inquisitor.com",
+  },
   themeConfig: {
     nav: [
       { text: "Guide", link: "/" },
@@ -35,6 +40,9 @@ export default defineConfig({
           { text: "Solis web page stick", link: "/research/web-page-stick" },
         ],
       },
+    ],
+    socialLinks: [
+      { icon: "github", link: "https://github.com/taurgis/ha-solis" },
     ],
   },
 });
