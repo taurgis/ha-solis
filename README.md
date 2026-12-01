@@ -2,7 +2,8 @@
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/taurgis)
 
-Home Assistant integration for Solis inverters.
+Home Assistant integration for Solis inverters. Guides, stick notes and
+screenshots are on [solis.rhino-inquisitor.com](https://solis.rhino-inquisitor.com/).
 
 - Reads your inverter, battery and plant from the SolisCloud API, from the
   data logger stick on your home network, or from the stick with SolisCloud
@@ -74,8 +75,8 @@ For a local stick, set it up during the day. The stick is powered by the
 inverter and switches off with it at night. Reserve the stick's IP address
 in your router so it does not change.
 
-Full steps: [Installation](docs/installation.md) and
-[Configuration](docs/configuration.md).
+Full steps: [Installation](https://solis.rhino-inquisitor.com/installation) and
+[Configuration](https://solis.rhino-inquisitor.com/configuration).
 
 ## What you get
 
