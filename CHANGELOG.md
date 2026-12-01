@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.1
+
+### Patch Changes
+
+- 110d078: The documentation link on the integration opens the docs site at https://solis.rhino-inquisitor.com/.
+
 ## 0.7.0
 
 ### Minor Changes
