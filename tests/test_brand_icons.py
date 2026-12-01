@@ -42,10 +42,15 @@ def test_brand_images_match_the_hacs_sizes() -> None:
 
 
 def test_no_upscaled_hidpi_images() -> None:
-    """Upscaled @2x images are rejected by the brands guidelines, so none ship."""
+    """Upscaled @2x images are rejected by the brands guidelines, so none ship.
+
+    The folder may contain only the image files Home Assistant serves. Hassfest
+    warns about anything else, and a new hacs/default pull request fails when
+    that warning is present.
+    """
     assert not (BRAND / "icon@2x.png").exists()
     assert not (BRAND / "logo@2x.png").exists()
-    assert sorted(path.name for path in BRAND.glob("*.png")) == ["icon.png", "logo.png"]
+    assert sorted(path.name for path in BRAND.iterdir()) == ["icon.png", "logo.png"]
 
 
 def test_hacs_release_archive_includes_the_brand_folder() -> None:
@@ -56,6 +61,7 @@ def test_hacs_release_archive_includes_the_brand_folder() -> None:
     the release workflow does not filter files.
     """
     hacs = json.loads((ROOT / "hacs.json").read_text(encoding="utf-8"))
+    assert hacs["render_readme"] is True
     assert "zip_release" not in hacs
     assert "filename" not in hacs
     manifest = json.loads(
@@ -63,7 +69,7 @@ def test_hacs_release_archive_includes_the_brand_folder() -> None:
     )
     assert manifest["domain"] == "solis"
     assert manifest["issue_tracker"].startswith("https://")
-    assert manifest["documentation"].startswith("https://")
+    assert manifest["documentation"] == "https://solis.rhino-inquisitor.com/"
     assert manifest["codeowners"]
     workflow = (ROOT / ".github" / "workflows" / "release.yaml").read_text(encoding="utf-8")
     assert "exclude" not in workflow
