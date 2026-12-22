@@ -1,6 +1,8 @@
 pytest>=8.3.3
 pytest-asyncio>=0.24.0
 pytest-homeassistant-custom-component==0.13.375
+# habluetooth 10 renamed recover_adapter; the pytest plugin still patches the old name.
+habluetooth==9.0.0
 pytest-cov
 ruff==0.16.8
 mypy>=1.11.2

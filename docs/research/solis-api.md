@@ -39,24 +39,26 @@ Sources, read for this note:
 
 ## Domain
 
-The integration domain stays `solis`.
+The integration domain is `ha_solis`. Earlier releases of this project, and
+hultenvp/solis-sensor, used `solis`. HACS default already lists solis-sensor
+on that domain, so two catalog entries would overwrite the same
+`custom_components/solis` folder.
 
 Upstream unique ids were `{serial}{config name} {sensor label}` with spaces
 replaced by underscores, and device identifiers were
-`{serial}_SolisCloud`. Renaming the entry orphaned history. This rewrite keeps
-the domain so a user who removes `hultenvp/solis-sensor` and installs this
-custom component still owns the same config-entry domain. On setup we rewrite
-those ids to `{serial}_{key}` and `inverter:{serial}` when the old row is
-still in the entity or device registry. Config entries from solis-sensor 4.x
-(`portal_domain`, `portal_key_id`, `portal_secret`, `portal_plant_id`,
-`refresh_ok`, `request_timeout`) migrate to version 2. The portal password is
+`{serial}_SolisCloud`. Renaming the entry orphaned history. Recorder history
+follows the entity id, not the integration domain, so an explicit import
+re-keys the registry platform from `solis` to `ha_solis` and keeps the
+entity id. On setup we rewrite unique ids to `{serial}_{key}` and devices to
+`inverter:{serial}` when the old row is still in the registry. Config
+entries from solis-sensor 4.x (`portal_domain`, `portal_key_id`,
+`portal_secret`, `portal_plant_id`, `refresh_ok`, `request_timeout`) are
+converted in that same user-confirmed import. The portal password is
 dropped on purpose.
 
-A second domain would let this sit next to upstream in one Home Assistant.
-That cannot preserve recorder history, because history follows the entity id
-under the `solis` domain. Side-by-side evaluation needs a second Home Assistant
-instance, or uninstalling one of the two. Keeping `solis` is the decision
-(see [Decisions](#decisions)).
+The import is a config-flow step the user starts and confirms. Startup does
+not migrate leftover `solis` entries. After import, delete
+`custom_components/solis` if it is still present.
 
 ## SolisCloud Platform API v2
 
@@ -607,9 +609,10 @@ and why the client lives in this repo are in
 
 The questions this note originally left open, and how they were settled:
 
-- **Domain.** Stays `solis`, so replacing upstream keeps config entries and,
-  after unique-id migration, entity history. Installing beside upstream is a
-  non-goal.
+- **Domain.** `ha_solis`, so this catalog entry does not share a folder with
+  hultenvp/solis-sensor. Leftover `solis` entries, from this project through
+  v0.7.1 or from solis-sensor, are imported only when the user starts and
+  confirms that step. Entity ids stay the same, so history carries over.
 - **Cloud and local.** Both are supported. Local is read-only, like cloud.
 - **Energy dashboard.** The per-inverter **Energy total** is the documented
   solar-production source; plant-level energy sensors stay exposed.

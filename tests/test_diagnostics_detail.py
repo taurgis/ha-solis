@@ -9,8 +9,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 
 from .conftest import mock_entry
-from custom_components.solis.const import DOMAIN
-from custom_components.solis.diagnostics import TO_REDACT, async_get_device_diagnostics
+from custom_components.ha_solis.const import DOMAIN
+from custom_components.ha_solis.diagnostics import TO_REDACT, async_get_device_diagnostics
 
 
 def test_redaction_list_covers_legacy_portal_secrets() -> None:

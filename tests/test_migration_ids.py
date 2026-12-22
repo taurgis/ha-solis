@@ -7,8 +7,8 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 
-from custom_components.solis.const import DOMAIN
-from custom_components.solis.migration import (
+from custom_components.ha_solis.const import DOMAIN
+from custom_components.ha_solis.migration import (
     async_migrate_devices,
     async_migrate_entity_ids,
     legacy_name_from_entry,

@@ -21,7 +21,7 @@ body:
     id: integration_version
     attributes:
       label: Integration version
-      description: HACS shows it, or `version` in custom_components/solis/manifest.json.
+      description: HACS shows it, or `version` in custom_components/ha_solis/manifest.json.
       placeholder: "0.3.0"
     validations:
       required: true

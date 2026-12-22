@@ -15,11 +15,11 @@ from homeassistant.data_entry_flow import FlowResultType
 
 from .conftest import entry_data, entry_options
 from .flow_helpers import logger_form, pick, start_user
-from custom_components.solis import config_flow as flow
-from custom_components.solis.const import DOMAIN, LOGGER_WEB
-from custom_components.solis.errors import SolisClockError
-from custom_components.solis.local_transport import LoggerProbe, LoggerRequest
-from custom_components.solis.solarman import Stick
+from custom_components.ha_solis import config_flow as flow
+from custom_components.ha_solis.const import DOMAIN, LOGGER_WEB
+from custom_components.ha_solis.errors import SolisClockError
+from custom_components.ha_solis.local_transport import LoggerProbe, LoggerRequest
+from custom_components.ha_solis.solarman import Stick
 from mock_soliscloud.catalog import KEY_ID, SECRET
 from mock_soliscloud.stick import SERIAL, StickEmulator, StickState
 from mock_soliscloud.web_stick import WebStickEmulator
@@ -30,7 +30,7 @@ _STATIONS = ["1900000000000001001", "1900000000000001002"]
 @pytest.fixture
 def no_setup() -> Iterator[AsyncMock]:
     """Reloads after a flow do not start the real coordinator."""
-    with patch("custom_components.solis.async_setup_entry", return_value=True) as setup:
+    with patch("custom_components.ha_solis.async_setup_entry", return_value=True) as setup:
         yield setup
 
 
@@ -163,7 +163,7 @@ async def test_a_wrong_clock_is_its_own_error(hass: HomeAssistant) -> None:
     """SolisCloud refusing the request time is not reported as a bad key."""
     form = await start_user(hass, "cloud")
     with patch(
-        "custom_components.solis.config_flow.SolisCloudClient.user_station_list",
+        "custom_components.ha_solis.config_flow.SolisCloudClient.user_station_list",
         new=AsyncMock(side_effect=SolisClockError("skew")),
     ):
         result = await hass.config_entries.flow.async_configure(

@@ -202,7 +202,7 @@ def _start_flow(base: str, token: str, source: str) -> tuple[str, dict[str, Any]
     status, started = _http(
         "POST",
         f"{base}/api/config/config_entries/flow",
-        {"handler": "solis", "show_advanced_options": False},
+        {"handler": "ha_solis", "show_advanced_options": False},
         token=token,
     )
     if status != 200 or not isinstance(started, dict):
@@ -327,7 +327,7 @@ def _reconfigure(base: str, token: str, entry_id: str) -> None:
     status, started = _http(
         "POST",
         f"{base}/api/config/config_entries/flow",
-        {"handler": "solis", "show_advanced_options": False, "entry_id": entry_id},
+        {"handler": "ha_solis", "show_advanced_options": False, "entry_id": entry_id},
         token=token,
     )
     if status != 200 or not isinstance(started, dict):
@@ -371,7 +371,7 @@ def _reauth_flow_id(base: str, token: str) -> str:
     for flow in progress:
         if (
             isinstance(flow, dict)
-            and flow.get("handler") == "solis"
+            and flow.get("handler") == "ha_solis"
             and (flow.get("context") or {}).get("source") == "reauth"
         ):
             return str(flow.get("flow_id") or "")
@@ -398,10 +398,10 @@ def _version_at_least(version: str, major: int, minor: int) -> bool:
 
 
 def _assert_local_brand(base: str, token: str) -> None:
-    """Home Assistant 2026.3+ serves custom_components/solis/brand locally."""
-    icon = (ROOT / "custom_components" / "solis" / "brand" / "icon.png").read_bytes()
+    """Home Assistant 2026.3+ serves custom_components/ha_solis/brand locally."""
+    icon = (ROOT / "custom_components" / "ha_solis" / "brand" / "icon.png").read_bytes()
     request = urllib.request.Request(
-        f"{base}/api/brands/integration/solis/icon.png",
+        f"{base}/api/brands/integration/ha_solis/icon.png",
         headers={"Authorization": f"Bearer {token}"},
     )
     with urllib.request.urlopen(request, timeout=30) as response:
@@ -687,7 +687,7 @@ def _registry(base: str, token: str) -> list[dict[str, Any]]:
 
 def _entity_id(base: str, token: str, unique_id: str) -> str:
     for row in _registry(base, token):
-        if row.get("unique_id") == unique_id and row.get("platform") == "solis":
+        if row.get("unique_id") == unique_id and row.get("platform") == "ha_solis":
             return str(row["entity_id"])
     raise CheckError(f"no Solis entity with unique id {unique_id}")
 
@@ -695,7 +695,7 @@ def _entity_id(base: str, token: str, unique_id: str) -> str:
 def _require_disabled(base: str, token: str, unique_id: str) -> None:
     """The entity exists but the integration disabled it by default."""
     for row in _registry(base, token):
-        if row.get("unique_id") == unique_id and row.get("platform") == "solis":
+        if row.get("unique_id") == unique_id and row.get("platform") == "ha_solis":
             if row.get("disabled_by") != "integration":
                 raise CheckError(f"{unique_id} was not disabled by default: {row}")
             return
@@ -932,14 +932,14 @@ def _ignore_bytecode(_directory: str, names: list[str]) -> set[str]:
 
 def _config_dir() -> Path:
     config = Path(tempfile.mkdtemp(prefix="ha-solis-"))
-    destination = config / "custom_components" / "solis"
+    destination = config / "custom_components" / "ha_solis"
     shutil.copytree(
-        ROOT / "custom_components" / "solis",
+        ROOT / "custom_components" / "ha_solis",
         destination,
         ignore=_ignore_bytecode,
     )
     (config / "configuration.yaml").write_text(
-        "logger:\n  default: warning\n  logs:\n    custom_components.solis: info\n",
+        "logger:\n  default: warning\n  logs:\n    custom_components.ha_solis: info\n",
         encoding="utf-8",
     )
     return config

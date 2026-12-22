@@ -14,9 +14,9 @@ from homeassistant.helpers import entity_registry as er
 
 from .conftest import mock_entry
 from .flow_helpers import pick, start_user
-from custom_components.solis.const import DOMAIN
-from custom_components.solis.entity import _product_model
-from custom_components.solis.errors import SolisTimeoutError
+from custom_components.ha_solis.const import DOMAIN
+from custom_components.ha_solis.entity import _product_model
+from custom_components.ha_solis.errors import SolisTimeoutError
 from mock_soliscloud.catalog import KEY_ID, NORTH_SERIAL, SECRET
 
 
@@ -47,7 +47,7 @@ async def test_setup_retries_when_the_cloud_times_out(
     state.mode = "timeout"
     entry = mock_entry(url)
     entry.add_to_hass(hass)
-    with patch("custom_components.solis.api.asyncio.sleep", new=AsyncMock()):
+    with patch("custom_components.ha_solis.api.asyncio.sleep", new=AsyncMock()):
         assert not await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     assert entry.state is ConfigEntryState.SETUP_RETRY
@@ -158,7 +158,7 @@ async def test_discovery_timeout_and_nameless_plant(hass: HomeAssistant) -> None
     result = await start_user(hass, "cloud")
 
     with patch(
-        "custom_components.solis.config_flow.SolisCloudClient.user_station_list",
+        "custom_components.ha_solis.config_flow.SolisCloudClient.user_station_list",
         new=AsyncMock(side_effect=SolisTimeoutError("slow")),
     ):
         timed_out = await hass.config_entries.flow.async_configure(
@@ -168,7 +168,7 @@ async def test_discovery_timeout_and_nameless_plant(hass: HomeAssistant) -> None
     assert timed_out["errors"]["base"] == "timeout"
 
     with patch(
-        "custom_components.solis.config_flow.SolisCloudClient.user_station_list",
+        "custom_components.ha_solis.config_flow.SolisCloudClient.user_station_list",
         new=AsyncMock(return_value=[{"stationName": "Nameless"}]),
     ):
         nameless = await hass.config_entries.flow.async_configure(

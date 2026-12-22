@@ -8,7 +8,22 @@
         "menu_options": {
           "cloud": "Alleen SolisCloud",
           "local": "Alleen lokale stick",
-          "both": "Lokale stick met SolisCloud als reserve"
+          "both": "Lokale stick met SolisCloud als reserve",
+          "import_legacy": "Een bestaande Solis-installatie importeren"
+        }
+      },
+      "import_legacy": {
+        "title": "Een bestaande Solis-installatie importeren",
+        "description": "Kies de omvormer of installatie om te importeren. Entiteit-ID's en geschiedenis blijven behouden.",
+        "data": {
+          "entry_id": "Bestaande installatie"
+        }
+      },
+      "import_confirm": {
+        "title": "Import bevestigen",
+        "description": "{name} importeren? Dit kopieert de opgeslagen instellingen, houdt entiteit-ID's en geschiedenis, en verwijdert daarna het oude Solis-item. Er verandert niets tot je bevestigt.",
+        "data": {
+          "confirm": "Deze installatie importeren"
         }
       },
       "cloud": {
@@ -186,7 +201,10 @@
       "not_solis_logger": "Dat apparaat is geen Solarman-stick.",
       "reauth_successful": "Aanmelding vernieuwd.",
       "reconfigure_successful": "Configuratie bijgewerkt.",
-      "wrong_account": "Die API-sleutel ziet de installaties van dit item niet en hoort dus bij een ander account. Gebruik Herconfigureren om van account te wisselen."
+      "wrong_account": "Die API-sleutel ziet de installaties van dit item niet en hoort dus bij een ander account. Gebruik Herconfigureren om van account te wisselen.",
+      "nothing_to_import": "Er is geen eerdere Solis- of solis-sensor-installatie om te importeren.",
+      "import_cancelled": "De import is geannuleerd. De bestaande installatie is niet gewijzigd.",
+      "import_finished": "De bestaande Solis-installatie is geïmporteerd."
     }
   },
   "issues": {
@@ -197,6 +215,10 @@
     "no_inverters": {
       "title": "SolisCloud gaf geen omvormers terug",
       "description": "De installatielijst of omvormerlijst was leeg. Controleer in SolisCloud dat de installatie nog bestaat, nog een omvormer heeft en zichtbaar is voor het account waarvan de API-sleutel is. Gebruik Herconfigureren op het Solis-item om de installaties opnieuw te kiezen. Solis-fout 'abnormal data' kan er ook zo uitzien. De laatste geslaagde omvormerlijst blijft een paar uitlezingen bewaard, en deze melding verdwijnt zodra er weer omvormers terugkomen."
+    },
+    "import_legacy": {
+      "title": "Importeer je vorige Solis-installatie",
+      "description": "Home Assistant heeft nog een Solis-installatie onder het oude domein solis. Voeg de Solis-integratie toe en kies Een bestaande Solis-installatie importeren. Er wordt niets verplaatst tot je bevestigt. Verwijder daarna de achtergebleven map custom_components/solis als die er nog is, en herstart."
     },
     "legacy_control": {
       "title": "Omvormerbesturing is niet gemigreerd",

@@ -8,14 +8,14 @@ from unittest.mock import AsyncMock, patch
 from homeassistant.core import HomeAssistant
 
 from .conftest import mock_entry
-from custom_components.solis.diagnostics import async_get_device_diagnostics
-from custom_components.solis.parser import (
+from custom_components.ha_solis.diagnostics import async_get_device_diagnostics
+from custom_components.ha_solis.parser import (
     extract_records,
     local_date,
     page_count,
     parse_offset_hours,
 )
-from custom_components.solis.signing import signature_matches
+from custom_components.ha_solis.signing import signature_matches
 
 
 def test_signature_rejects_missing_headers() -> None:
@@ -53,16 +53,16 @@ async def test_clock_abnormal_and_empty_list(
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     state.mode = "clock"
-    with patch("custom_components.solis.api.asyncio.sleep", new=AsyncMock()):
+    with patch("custom_components.ha_solis.api.asyncio.sleep", new=AsyncMock()):
         await entry.runtime_data.async_refresh()
     await hass.async_block_till_done()
     assert hass.states.get("sensor.north_roof_s6_gr1p5k_ac_power").state == "unavailable"
     state.mode = "abnormal"
-    with patch("custom_components.solis.api.asyncio.sleep", new=AsyncMock()):
+    with patch("custom_components.ha_solis.api.asyncio.sleep", new=AsyncMock()):
         await entry.runtime_data.async_refresh()
     state.mode = "ok"
     state.empty_inverters = True
-    with patch("custom_components.solis.api.asyncio.sleep", new=AsyncMock()):
+    with patch("custom_components.ha_solis.api.asyncio.sleep", new=AsyncMock()):
         await entry.runtime_data.async_refresh()
         await entry.runtime_data.async_refresh()
     assert hass.states.get("sensor.barn_hybrid_ac_power") is not None
@@ -79,7 +79,7 @@ async def test_device_diagnostics(hass: HomeAssistant, solis_server: tuple[Any, 
     await hass.async_block_till_done()
     from homeassistant.helpers import device_registry as dr
 
-    from custom_components.solis.const import DOMAIN
+    from custom_components.ha_solis.const import DOMAIN
 
     device = dr.async_get(hass).async_get_device_by_identifier(
         (DOMAIN, "inverter:1102C021B150002"),

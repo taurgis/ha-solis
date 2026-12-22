@@ -8,7 +8,7 @@ parent: solis-goal
 
 ## Shape
 
-A single Home Assistant custom component, `custom_components/solis`, plus
+A single Home Assistant custom component, `custom_components/ha_solis`, plus
 development tooling under `tools/` and `scripts/`. One config entry is one
 SolisCloud account and/or one local logger. Each entry owns one
 `SolisCoordinator`, which polls one **transport** and hands an immutable
@@ -41,7 +41,7 @@ flowchart LR
 | `cloud-transport` | SolisCloud Platform API v2: signing, pacing, retries, parsing, unit conversion. |
 | `local-transport` | Logger framings, register maps, the web-page transport and its cloud fill, logger-kind registry and detection, the local-first router. |
 | `entities` | Devices and entities built from a snapshot; monotonic energy. |
-| `legacy-migration` | Rewriting hultenvp/solis-sensor entity and device ids. |
+| `legacy-migration` | Importing leftover `solis` entries and rewriting entity and device ids. |
 | `dev-tooling` | Mock SolisCloud, logger emulators, Home Assistant labs, release and check scripts. |
 
 The SolisCloud protocol and upstream background are in `solis-api-research`.

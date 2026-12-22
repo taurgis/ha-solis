@@ -29,8 +29,8 @@ from .catalog import (
     station_details,
     stations,
 )
-from custom_components.solis.parser import parse_inverter, parse_station
-from custom_components.solis.signing import signature_matches
+from custom_components.ha_solis.parser import parse_inverter, parse_station
+from custom_components.ha_solis.signing import signature_matches
 
 WINDOW = timedelta(minutes=15)
 

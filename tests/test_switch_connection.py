@@ -16,7 +16,7 @@ from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 
 from .flow_helpers import logger_form, pick, start_user
-from custom_components.solis.const import DOMAIN
+from custom_components.ha_solis.const import DOMAIN
 from mock_soliscloud import catalog
 from mock_soliscloud.catalog import KEY_ID, NORTH, SECRET
 from mock_soliscloud.stick import (
@@ -161,7 +161,7 @@ async def test_web_page_stick_swapped_for_a_modbus_stick(
     """Reconfigure → Local stick moves the entry to the S2; entities and history stay."""
     web = WebStickEmulator(WebStickState(serial=NORTH_SERIAL))
     await web.start()
-    monkeypatch.setattr("custom_components.solis.web_transport.WEB_PORT", web.port)
+    monkeypatch.setattr("custom_components.ha_solis.web_transport.WEB_PORT", web.port)
     created = await start_user(hass, "local")
     created = await hass.config_entries.flow.async_configure(
         created["flow_id"], logger_form(logger_kind="auto", logger_host="127.0.0.1")

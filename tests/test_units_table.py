@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from custom_components.solis.units import (
+from custom_components.ha_solis.units import (
     apply_pec,
     as_float,
     to_identity,

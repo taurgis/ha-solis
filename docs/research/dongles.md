@@ -351,7 +351,7 @@ and what the projects above converged on after breaking sticks.
 **A driver is a small module, the snapshot is shared.** Entity platforms
 never see a socket. `SolisLocalTransport` still returns a
 `SolisSnapshot`. Adding a dongle adds a `DongleSpec` in
-`custom_components/solis/loggers/` and, when the framing is new, a
+`custom_components/ha_solis/loggers/` and, when the framing is new, a
 client with `read_input` / `close`. The S5 spec has no new client. The
 RTU spec has `loggers/rtu.py`. The registry is the list the form shows.
 

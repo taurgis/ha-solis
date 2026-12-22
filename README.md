@@ -19,10 +19,11 @@ devices too when the account has them. Inverter control and the legacy
 Ginlong portal API are not supported.
 
 This is a rewrite of [hultenvp/solis-sensor](https://github.com/hultenvp/solis-sensor)
-(Apache-2.0). It is not a GitHub fork. See [NOTICE](NOTICE). It uses the same
-`solis` domain, so it can replace that integration and keep your entities.
-Uninstall the old copy first: both cannot sit in the same
-`custom_components/solis` folder.
+(Apache-2.0). It is not a GitHub fork. See [NOTICE](NOTICE). The integration
+domain is `ha_solis` and it installs into `custom_components/ha_solis`. Earlier
+releases of this project, and hultenvp/solis-sensor, used the `solis` domain.
+Importing one of those setups is a step you start and confirm; nothing is
+moved at startup.
 
 This project is not affiliated with or endorsed by Ginlong (Ningbo)
 Technologies or Solis. "Solis" and "SolisCloud" are their names, used here
@@ -61,7 +62,7 @@ Requires Home Assistant 2025.10.0 or newer.
 
 1. Install with [HACS](https://hacs.xyz/) as a custom repository
    (`https://github.com/taurgis/ha-solis`, category Integration), or copy
-   `custom_components/solis` into your config directory.
+   `custom_components/ha_solis` into your config directory.
 2. Restart Home Assistant.
 3. Go to Settings → Devices & services → Add integration → Solis, and pick a
    connection.
@@ -110,12 +111,37 @@ plant without a meter do not have them.
 - **Battery power** is positive while charging and negative while
   discharging.
 
+## Migrating from an earlier Solis release (domain `solis`)
+
+Releases up to v0.7.1 installed into `custom_components/solis` and stored
+config entries under the domain `solis`. This release uses `ha_solis` and a
+new folder. HACS does not move the old folder for you.
+
+1. Install this release (HACS or copy `custom_components/ha_solis`) and
+   restart Home Assistant.
+2. Go to Settings → Devices & services → Add integration → Solis.
+3. Choose **Import an existing Solis setup**. If more than one leftover
+   setup is stored, pick the inverter or plant that matches.
+4. Confirm. The saved settings, options, entity IDs, device names, areas
+   and customisations are kept, so recorder history, long-term statistics,
+   the Energy dashboard and automations keep working. The old `solis` entry
+   is removed only after the new entry and its entities are in place.
+5. If `custom_components/solis` is still present, delete that folder and
+   restart. While the old folder remains, Home Assistant can still load the
+   old integration beside this one.
+
+Nothing is imported until you confirm. Cancelling leaves the old setup
+unchanged. Running the import again after it finished reports that there is
+nothing left to import.
+
 ## Migrating from hultenvp/solis-sensor
 
-Remove the old custom component, install this one and restart. Config
-entries from solis-sensor 4.x are migrated on startup, and existing entity
-ids are kept when the old registry rows are still there. That includes
-phase and PV string sensors, and the lifetime counters:
+solis-sensor also used the `solis` domain and the `custom_components/solis`
+folder. Remove that copy, install this integration and restart. Then add
+Solis and choose **Import an existing Solis setup**, match the plant, and
+confirm. Config entries from solis-sensor 4.x are converted in that step,
+and existing entity ids are kept when the old registry rows are still there.
+That includes phase and PV string sensors, and the lifetime counters:
 
 | solis-sensor name | New sensor |
 | --- | --- |
@@ -131,8 +157,12 @@ phase and PV string sensors, and the lifetime counters:
 | Meter item A/B/C volt and current | Meter phase 1/2/3 voltage and current |
 
 Daily plant import, export and load move onto the plant device and keep
-their old entity id. Migration runs again when an inverter that was missing
-at startup appears later.
+their old entity id. After the import, unique-id migration runs again when
+an inverter that was missing at the first poll appears later.
+
+If `custom_components/solis` is still installed, delete it after the import
+and restart. The leftover folder is the old integration; this release lives
+in `custom_components/ha_solis`.
 
 The control API is not migrated. A repair explains that. Battery schedules
 already stored on the inverter are left as they are.

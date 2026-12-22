@@ -16,16 +16,16 @@ from homeassistant.helpers import entity_registry as er
 
 from .conftest import entry_data, entry_options
 from .flow_helpers import logger_form, pick, start_user
-from custom_components.solis.const import DOMAIN, SOURCE_BOTH, SOURCE_LOCAL
-from custom_components.solis.errors import SolisCloudError, SolisLoggerBusy, SolisLoggerOffline
-from custom_components.solis.local_transport import (
+from custom_components.ha_solis.const import DOMAIN, SOURCE_BOTH, SOURCE_LOCAL
+from custom_components.ha_solis.errors import SolisCloudError, SolisLoggerBusy, SolisLoggerOffline
+from custom_components.ha_solis.local_transport import (
     SolisLocalTransport,
     SolisPriorityTransport,
     probe_logger,
 )
-from custom_components.solis.models import InverterSnapshot, SolisSnapshot
-from custom_components.solis.registers import decode_string
-from custom_components.solis.solarman import (
+from custom_components.ha_solis.models import InverterSnapshot, SolisSnapshot
+from custom_components.ha_solis.registers import decode_string
+from custom_components.ha_solis.solarman import (
     SolarmanClient,
     build_request,
     discover_sticks,
@@ -165,8 +165,8 @@ async def test_discovery_and_ip_change(socket_enabled: None) -> None:
 
 def test_frame_and_discovery_errors() -> None:
     """Bad frames and discovery text are rejected."""
-    from custom_components.solis.registers import decode_hybrid, s32, serial_from_words
-    from custom_components.solis.solarman import (
+    from custom_components.ha_solis.registers import decode_hybrid, s32, serial_from_words
+    from custom_components.ha_solis.solarman import (
         ModbusException,
         decode_read,
         format_mac,
@@ -181,7 +181,7 @@ def test_frame_and_discovery_errors() -> None:
         modbus_from_request(b"\x00" * 10)
     with pytest.raises(ValueError):
         decode_read(b"\x01\x03\x02\x00\x01")
-    from custom_components.solis.solarman import crc16
+    from custom_components.ha_solis.solarman import crc16
 
     exception = bytes.fromhex("018302")
     with pytest.raises(ModbusException):
@@ -266,8 +266,8 @@ def _tiny_cloud() -> SolisPriorityTransport:
 
 async def test_register_map_detection() -> None:
     """Exception 2 selects the string map. A silent slave selects nothing."""
-    from custom_components.solis.local_transport import _detect_map, _read_cloud
-    from custom_components.solis.solarman import ModbusException
+    from custom_components.ha_solis.local_transport import _detect_map, _read_cloud
+    from custom_components.ha_solis.solarman import ModbusException
 
     class _String:
         async def read_input(self, slave: int, address: int, count: int) -> list[int]:
@@ -294,7 +294,7 @@ async def test_register_map_detection() -> None:
 
 def test_protocol_rejections() -> None:
     """Checksum, short frames and a bad function code are refused."""
-    from custom_components.solis.solarman import decode_read, logger_serial_of, modbus_from_frame
+    from custom_components.ha_solis.solarman import decode_read, logger_serial_of, modbus_from_frame
 
     built = build_request(SERIAL, 1, rtu_read(1, 3004, 2))
     broken = bytearray(built)
@@ -320,7 +320,7 @@ def test_protocol_rejections() -> None:
     request[0] = 0xA5
     request[1:3] = (80).to_bytes(2, "little")
     with pytest.raises(ValueError):
-        from custom_components.solis.solarman import modbus_from_request
+        from custom_components.ha_solis.solarman import modbus_from_request
 
         modbus_from_request(bytes(request))
     with pytest.raises(ValueError):
@@ -592,8 +592,8 @@ async def test_logger_reset_is_not_reported_as_night(
     hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch, socket_enabled: None
 ) -> None:
     """A reset during setup says the logger is busy, not that it is night."""
-    from custom_components.solis import config_flow as flow
-    from custom_components.solis.errors import SolisLoggerBusy
+    from custom_components.ha_solis import config_flow as flow
+    from custom_components.ha_solis.errors import SolisLoggerBusy
 
     async def _busy(*_args: object, **_kwargs: object) -> None:
         raise SolisLoggerBusy("reset")
@@ -738,8 +738,12 @@ async def test_routing_and_migration(hass: HomeAssistant, socket_enabled: None) 
     """Cloud-only routing, missing energy, a version-2 entry, and a dead config."""
     from homeassistant.config_entries import ConfigEntryState
 
-    from custom_components.solis import _known_device_keys, _store_logger_host, async_migrate_entry
-    from custom_components.solis.local_transport import _fill_missing_energy
+    from custom_components.ha_solis import (
+        _known_device_keys,
+        _store_logger_host,
+        async_migrate_entry,
+    )
+    from custom_components.ha_solis.local_transport import _fill_missing_energy
 
     routed = await _tiny_cloud().async_read()
     assert routed.source == "cloud"
@@ -862,8 +866,8 @@ async def test_rediscover_updates_the_host(socket_enabled: None) -> None:
 
 async def test_offline_rediscover_keeps_the_last_total(socket_enabled: None) -> None:
     """When the stick stays down, the last energy total is what gets published."""
-    from custom_components.solis.local_transport import _detect_map, _read_cloud
-    from custom_components.solis.solarman import ModbusException
+    from custom_components.ha_solis.local_transport import _detect_map, _read_cloud
+    from custom_components.ha_solis.solarman import ModbusException
 
     transport = SolisLocalTransport(
         "127.0.0.1",
@@ -926,7 +930,7 @@ async def test_offline_rediscover_keeps_the_last_total(socket_enabled: None) -> 
     with pytest.raises(SolisLoggerOffline):
         await probe_logger("127.0.0.1", 1, port=1, timeout=0.2)
 
-    from custom_components.solis import local_transport as local_module
+    from custom_components.ha_solis import local_transport as local_module
 
     original = local_module.discover_sticks
 
@@ -966,7 +970,7 @@ async def test_discovery_socket_error(
 
 def test_cloud_names_the_series_and_the_model_code() -> None:
     """SolisCloud series Solis-mini-2500-4G and model code E4 stay distinct."""
-    from custom_components.solis.parser import parse_inverter
+    from custom_components.ha_solis.parser import parse_inverter
 
     parsed = parse_inverter(
         {
@@ -990,7 +994,7 @@ def test_cloud_names_the_series_and_the_model_code() -> None:
 
 def test_morning_power_is_not_asleep_and_version_matches_the_cloud() -> None:
     """60 W is production. Registers 3000 and 3001 are version 0F000F."""
-    from custom_components.solis.registers import device_model_name
+    from custom_components.ha_solis.registers import device_model_name
 
     words = captured_registers()
     words[3005] = 60
@@ -1005,7 +1009,7 @@ def test_morning_power_is_not_asleep_and_version_matches_the_cloud() -> None:
 
 def test_sequence_match_ignores_the_stick_counter() -> None:
     """The captured reply used b1 17. Only the low byte is our sequence."""
-    from custom_components.solis.solarman import build_response, sequence_matches
+    from custom_components.ha_solis.solarman import build_response, sequence_matches
 
     frame = build_response(SERIAL, 0x1701, rtu_read(1, 3004, 1))
     assert sequence_matches(frame, 1)
@@ -1014,7 +1018,7 @@ def test_sequence_match_ignores_the_stick_counter() -> None:
 
 def test_take_frame_drops_junk_and_an_illegal_length() -> None:
     """A heartbeat before a response is one frame. A huge length is not read."""
-    from custom_components.solis.solarman import build_response, take_frame
+    from custom_components.ha_solis.solarman import build_response, take_frame
 
     good = build_response(SERIAL, 1, rtu_read(1, 3004, 1))
     heartbeat = bytes.fromhex("a50100104702d7cbea91e6005d15")
@@ -1049,7 +1053,7 @@ async def test_locked_stick_resets_and_discovery_still_answers(socket_enabled: N
 
 async def test_plain_modbus_tcp_and_no_cascade_after_a_reset(socket_enabled: None) -> None:
     """MBAP on 8899 is remembered. A reset does not open a second framing."""
-    from custom_components.solis.solarman import ModbusTcpClient
+    from custom_components.ha_solis.solarman import ModbusTcpClient
 
     state = StickState(tcp_port=0, udp_port=0, protocol="mbtcp")
     emulator = StickEmulator(state)
@@ -1139,7 +1143,7 @@ async def test_degraded_cloud_keeps_the_local_total_and_serial(socket_enabled: N
 
 def test_backoff_starts_at_ten_seconds_and_caps_at_ten_minutes() -> None:
     """The pause after a reset grows and does not exceed about 10 minutes."""
-    from custom_components.solis.local_transport import backoff_seconds
+    from custom_components.ha_solis.local_transport import backoff_seconds
 
     assert 10 <= backoff_seconds(0) <= 11
     assert backoff_seconds(6) == pytest.approx(600, abs=60)
@@ -1152,8 +1156,8 @@ async def test_coordinator_opens_the_logger_repair_only_after_ten_minutes(
     from homeassistant.helpers import issue_registry as ir
     from homeassistant.helpers.update_coordinator import UpdateFailed
 
-    from custom_components.solis.coordinator import SolisCoordinator
-    from custom_components.solis.errors import SolisLoggerBusy
+    from custom_components.ha_solis.coordinator import SolisCoordinator
+    from custom_components.ha_solis.errors import SolisLoggerBusy
 
     class _Busy:
         async def async_read(self) -> SolisSnapshot:

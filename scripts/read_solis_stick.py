@@ -25,13 +25,13 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from custom_components.solis.errors import (  # noqa: E402
+from custom_components.ha_solis.errors import (  # noqa: E402
     SolisLoggerBusy,
     SolisLoggerOffline,
     logger_failure_text,
 )
-from custom_components.solis.registers import decode_string, serial_from_words  # noqa: E402
-from custom_components.solis.solarman import ModbusTcpClient, SolarmanClient  # noqa: E402
+from custom_components.ha_solis.registers import decode_string, serial_from_words  # noqa: E402
+from custom_components.ha_solis.solarman import ModbusTcpClient, SolarmanClient  # noqa: E402
 
 BLOCKS = ((3000, 20), (3020, 20), (3040, 10))
 

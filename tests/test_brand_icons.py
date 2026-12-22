@@ -1,6 +1,6 @@
 """Brand images shipped beside the integration manifest.
 
-Home Assistant 2026.3 and newer read ``custom_components/solis/brand/``.
+Home Assistant 2026.3 and newer read ``custom_components/ha_solis/brand/``.
 icon.png and logo.png are the files already published for this domain in
 home-assistant/brands ``custom_integrations/solis``. There are no @2x files:
 the brands repository has no high-DPI originals, and its guidelines reject
@@ -14,7 +14,7 @@ from pathlib import Path
 import struct
 
 ROOT = Path(__file__).resolve().parents[1]
-BRAND = ROOT / "custom_components" / "solis" / "brand"
+BRAND = ROOT / "custom_components" / "ha_solis" / "brand"
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 # Color type 6 is RGBA. The published Solis images use transparency.
 _RGBA = 6
@@ -65,9 +65,9 @@ def test_hacs_release_archive_includes_the_brand_folder() -> None:
     assert "zip_release" not in hacs
     assert "filename" not in hacs
     manifest = json.loads(
-        (ROOT / "custom_components" / "solis" / "manifest.json").read_text(encoding="utf-8")
+        (ROOT / "custom_components" / "ha_solis" / "manifest.json").read_text(encoding="utf-8")
     )
-    assert manifest["domain"] == "solis"
+    assert manifest["domain"] == "ha_solis"
     assert manifest["issue_tracker"].startswith("https://")
     assert manifest["documentation"] == "https://solis.rhino-inquisitor.com/"
     assert manifest["codeowners"]

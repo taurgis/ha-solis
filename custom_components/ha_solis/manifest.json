@@ -1,5 +1,5 @@
 {
-  "domain": "solis",
+  "domain": "ha_solis",
   "name": "Solis",
   "categories": ["energy.solar_batteries"],
   "codeowners": ["@taurgis"],
@@ -19,7 +19,7 @@
   "integration_type": "hub",
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/taurgis/ha-solis/issues",
-  "loggers": ["custom_components.solis"],
+  "loggers": ["custom_components.ha_solis"],
   "quality_scale": "platinum",
   "requirements": [],
   "version": "0.7.1"

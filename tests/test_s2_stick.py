@@ -15,7 +15,7 @@ from homeassistant.helpers import entity_registry as er
 
 from .conftest import entry_options
 from .flow_helpers import logger_form, pick, start_user
-from custom_components.solis.const import (
+from custom_components.ha_solis.const import (
     DOMAIN,
     LOGGER_S2,
     LOGGER_S5,
@@ -24,12 +24,12 @@ from custom_components.solis.const import (
     SOURCE_BOTH,
     SOURCE_LOCAL,
 )
-from custom_components.solis.errors import (
+from custom_components.ha_solis.errors import (
     SolisLoggerBusy,
     SolisLoggerOffline,
     logger_failure_text,
 )
-from custom_components.solis.local_transport import (
+from custom_components.ha_solis.local_transport import (
     LoggerRequest,
     SolisLocalTransport,
     SolisPriorityTransport,
@@ -38,9 +38,9 @@ from custom_components.solis.local_transport import (
     parse_logger_form,
     s2_needs_identity,
 )
-from custom_components.solis.models import SolisSnapshot
-from custom_components.solis.registers import decode_string
-from custom_components.solis.solarman import ModbusTcpClient
+from custom_components.ha_solis.models import SolisSnapshot
+from custom_components.ha_solis.registers import decode_string
+from custom_components.ha_solis.solarman import ModbusTcpClient
 from mock_soliscloud.stick import SERIAL, StickEmulator, StickState, captured_registers
 
 
@@ -445,7 +445,7 @@ async def test_tcp_disabled_repair_waits_ten_minutes(hass: HomeAssistant) -> Non
     from homeassistant.helpers import issue_registry as ir
     from homeassistant.helpers.update_coordinator import UpdateFailed
 
-    from custom_components.solis.coordinator import SolisCoordinator
+    from custom_components.ha_solis.coordinator import SolisCoordinator
 
     class _Closed:
         degraded_reason = REASON_TCP_DISABLED
@@ -500,7 +500,7 @@ def test_parse_logger_form_and_identity() -> None:
         }
     )
     assert ok == "" and request is not None and request.port == 8899
-    from custom_components.solis.local_transport import LoggerProbe
+    from custom_components.ha_solis.local_transport import LoggerProbe
 
     placeholder = LoggerProbe(1, "string", "L0", "mbtcp", True, kind=LOGGER_S2, port=502)
     assert s2_needs_identity(placeholder, "", "")
@@ -511,13 +511,13 @@ def test_parse_logger_form_and_identity() -> None:
 
 async def test_fault_helpers_and_a_locked_s2(socket_enabled: None) -> None:
     """Busy, silent and a wrong slave stay distinct from a night-time timeout."""
-    from custom_components.solis.local_transport import (
+    from custom_components.ha_solis.local_transport import (
         _detect_map,
         _prefer_auto_error,
         _probe_named_solarman,
         _s2_busy,
     )
-    from custom_components.solis.solarman import ModbusException
+    from custom_components.ha_solis.solarman import ModbusException
 
     assert _s2_busy("stick", None) is None
     paused = _s2_busy("stick", SolisLoggerOffline("slow", connected=True, reason="timeout"))

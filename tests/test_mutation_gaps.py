@@ -13,16 +13,16 @@ from homeassistant.core import HomeAssistant
 
 from .test_coordinator import _entry, _issue_keys, _Scripted, _snapshot
 from .test_web_stick import _cloud_snapshot
-from custom_components.solis import local_transport as lt
-from custom_components.solis.cloud_fill import fill_from_cloud
-from custom_components.solis.coordinator import SolisCoordinator
-from custom_components.solis.energy import consider_energy, sanitize_kwh
-from custom_components.solis.errors import SolisServerError, SolisTimeoutError
-from custom_components.solis.loggers.web import parse_inverter as parse_page
-from custom_components.solis.models import CollectorSnapshot
-from custom_components.solis.parser import _plausible
-from custom_components.solis.registers import decode_hybrid, decode_string
-from custom_components.solis.units import to_watts
+from custom_components.ha_solis import local_transport as lt
+from custom_components.ha_solis.cloud_fill import fill_from_cloud
+from custom_components.ha_solis.coordinator import SolisCoordinator
+from custom_components.ha_solis.energy import consider_energy, sanitize_kwh
+from custom_components.ha_solis.errors import SolisServerError, SolisTimeoutError
+from custom_components.ha_solis.loggers.web import parse_inverter as parse_page
+from custom_components.ha_solis.models import CollectorSnapshot
+from custom_components.ha_solis.parser import _plausible
+from custom_components.ha_solis.registers import decode_hybrid, decode_string
+from custom_components.ha_solis.units import to_watts
 
 NOW = datetime(2026, 11, 11, 12, 0, tzinfo=UTC)
 
@@ -174,7 +174,7 @@ def test_page_parser_edges() -> None:
 def test_units_and_backoff_caps() -> None:
     """Megawatts, and the cap holds after the jitter."""
     assert to_watts(2, "MW") == 2_000_000
-    with patch("custom_components.solis.local_transport.random.uniform", return_value=1.1):
+    with patch("custom_components.ha_solis.local_transport.random.uniform", return_value=1.1):
         assert lt.backoff_seconds(10) == 600
         assert lt.backoff_seconds(0) == pytest.approx(11)
         assert lt.backoff_seconds(1) == pytest.approx(22)
@@ -215,7 +215,7 @@ async def test_cloud_failures_back_off_and_a_good_poll_resets(hass: HomeAssistan
     coordinator._last_good = None
     await coordinator._async_update_data()
     seen = []
-    with patch("custom_components.solis.coordinator.random.uniform", return_value=1.0):
+    with patch("custom_components.ha_solis.coordinator.random.uniform", return_value=1.0):
         for _ in failures:
             await coordinator._async_update_data()
             assert coordinator.update_interval is not None

@@ -11,21 +11,21 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 
 from .flow_helpers import logger_form, start_user
-from custom_components.solis.const import (
+from custom_components.ha_solis.const import (
     DOMAIN,
     LOGGER_RTU,
     LOGGER_S5,
     REASON_S5_CLOSED,
     SOURCE_LOCAL,
 )
-from custom_components.solis.errors import SolisLoggerBusy
-from custom_components.solis.local_transport import (
+from custom_components.ha_solis.errors import SolisLoggerBusy
+from custom_components.ha_solis.local_transport import (
     LoggerRequest,
     SolisLocalTransport,
     identify_logger,
     parse_logger_form,
 )
-from custom_components.solis.loggers.fingerprint import (
+from custom_components.ha_solis.loggers.fingerprint import (
     classify_http,
     hostname_is_known_gateway,
     read_http_banner,
@@ -112,7 +112,7 @@ async def _s2() -> tuple[StickEmulator, int]:
 
 def _pretend_502(monkeypatch: pytest.MonkeyPatch, port: int) -> None:
     """Auto-detect treats this high port as 502. Binding the real 502 is not allowed."""
-    monkeypatch.setattr("custom_components.solis.local_transport.S2_PORT", port)
+    monkeypatch.setattr("custom_components.ha_solis.local_transport.S2_PORT", port)
 
 
 async def test_auto_names_an_s2_from_the_web_page(
@@ -126,7 +126,7 @@ async def test_auto_names_an_s2_from_the_web_page(
         return "Solis datalogger LAN Settings"
 
     monkeypatch.setattr(
-        "custom_components.solis.loggers.fingerprint.read_http_banner",
+        "custom_components.ha_solis.loggers.fingerprint.read_http_banner",
         _page,
     )
     try:
@@ -158,7 +158,7 @@ async def test_auto_names_a_gateway_and_asks_when_the_page_is_blank(
         return pages["text"]
 
     monkeypatch.setattr(
-        "custom_components.solis.loggers.fingerprint.read_http_banner",
+        "custom_components.ha_solis.loggers.fingerprint.read_http_banner",
         _page,
     )
     try:
@@ -200,7 +200,7 @@ async def test_choice_can_store_a_gateway_and_a_missing_serial_is_rejected(
         return ""
 
     monkeypatch.setattr(
-        "custom_components.solis.loggers.fingerprint.read_http_banner",
+        "custom_components.ha_solis.loggers.fingerprint.read_http_banner",
         _blank,
     )
     emulator, port = await _s2()
@@ -256,7 +256,7 @@ async def test_usr_preset_supplies_the_port(
         assert preset == "usr"
         return box.port
 
-    monkeypatch.setattr("custom_components.solis.loggers.probe.rtu_default_port", _usr)
+    monkeypatch.setattr("custom_components.ha_solis.loggers.probe.rtu_default_port", _usr)
     try:
         probe = await identify_logger(
             LoggerRequest(
@@ -348,7 +348,7 @@ async def test_choice_rejects_a_kind_that_is_not_offered(
     hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch, socket_enabled: None
 ) -> None:
     """The identification question only accepts S2-WL-ST or a Modbus TCP gateway."""
-    from custom_components.solis.local_transport import LoggerProbe
+    from custom_components.ha_solis.local_transport import LoggerProbe
 
     probe = LoggerProbe(
         1,
@@ -366,7 +366,7 @@ async def test_choice_rejects_a_kind_that_is_not_offered(
     async def _named(_request: object) -> LoggerProbe:
         return probe
 
-    monkeypatch.setattr("custom_components.solis.config_flow.identify_logger", _named)
+    monkeypatch.setattr("custom_components.ha_solis.config_flow.identify_logger", _named)
     result = await start_user(hass, "local")
     choice = await hass.config_entries.flow.async_configure(
         result["flow_id"],

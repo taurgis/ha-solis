@@ -16,7 +16,7 @@ from homeassistant.helpers import entity_registry as er
 
 from .conftest import entry_options
 from .flow_helpers import logger_form, start_user
-from custom_components.solis.const import (
+from custom_components.ha_solis.const import (
     DOMAIN,
     LOGGER_MBTCP,
     LOGGER_RTU,
@@ -33,12 +33,12 @@ from custom_components.solis.const import (
     REASON_WRONG_SLAVE,
     SOURCE_LOCAL,
 )
-from custom_components.solis.errors import (
+from custom_components.ha_solis.errors import (
     SolisLoggerBusy,
     SolisLoggerOffline,
     logger_failure_text,
 )
-from custom_components.solis.local_transport import (
+from custom_components.ha_solis.local_transport import (
     LoggerRequest,
     SolisLocalTransport,
     SolisPriorityTransport,
@@ -51,10 +51,10 @@ from custom_components.solis.local_transport import (
     needs_stable_id,
     parse_logger_form,
 )
-from custom_components.solis.loggers import detection_code, detection_why, kind_label, spec_for
-from custom_components.solis.loggers.probe import _annotate_bridge
-from custom_components.solis.loggers.rtu import RtuTcpClient, decode_rtu, rtu_request, take_rtu
-from custom_components.solis.solarman import ModbusException, crc16
+from custom_components.ha_solis.loggers import detection_code, detection_why, kind_label, spec_for
+from custom_components.ha_solis.loggers.probe import _annotate_bridge
+from custom_components.ha_solis.loggers.rtu import RtuTcpClient, decode_rtu, rtu_request, take_rtu
+from custom_components.ha_solis.solarman import ModbusException, crc16
 from mock_soliscloud.stick import SERIAL, StickEmulator, StickState, captured_registers
 
 
@@ -715,7 +715,7 @@ async def test_rtu_flow_rejects_a_closed_port(hass: HomeAssistant, socket_enable
 
 async def test_mbap_rejects_short_and_foreign_unit(socket_enabled: None) -> None:
     """A short body must not become missing registers, and the unit id has to match."""
-    from custom_components.solis.solarman import ModbusTcpClient
+    from custom_components.ha_solis.solarman import ModbusTcpClient
 
     async def _serve(mode: str) -> tuple[asyncio.Server, int]:
         async def _client(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:

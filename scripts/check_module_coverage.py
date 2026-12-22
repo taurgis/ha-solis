@@ -20,7 +20,7 @@ def main() -> None:
     failed = False
     for name, info in sorted(files.items()):
         normalized = name.replace("\\", "/")
-        if "custom_components/solis/" not in normalized or not normalized.endswith(".py"):
+        if "custom_components/ha_solis/" not in normalized or not normalized.endswith(".py"):
             continue
         summary = info.get("summary", {})
         percent = float(summary.get("percent_covered", 0))

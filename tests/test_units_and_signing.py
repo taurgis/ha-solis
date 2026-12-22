@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from custom_components.solis.signing import (
+from custom_components.ha_solis.signing import (
     content_md5,
     signature_matches,
     signed_headers,
 )
-from custom_components.solis.units import to_identity, to_kilowatt_hours, to_watts
+from custom_components.ha_solis.units import to_identity, to_kilowatt_hours, to_watts
 
 
 def test_power_and_energy_units() -> None:

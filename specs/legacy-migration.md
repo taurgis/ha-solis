@@ -2,29 +2,36 @@
 id: legacy-migration
 type: module-design
 status: active
-title: Migration from hultenvp/solis-sensor
+title: Import leftover solis entries and rewrite legacy ids
 parent: solis-architecture
 references: [solis-api-research]
 ---
 
 ## Responsibility
 
-Carry a hultenvp/solis-sensor 4.x installation over without losing
-configuration or recorder history. The registry rewrites live in
-`migration.py`; the config-entry data conversion (`migrate_entry_data`) is
-in `config_flow.py` and is driven by `async_migrate_entry` in `__init__.py`.
-The upstream id formats and why the domain stays `solis` are in
-`solis-api-research`.
+Carry a leftover `solis` installation (this project through v0.7.1, or
+hultenvp/solis-sensor 4.x) onto `ha_solis` without losing configuration or
+recorder history. The user starts and confirms the import in the config
+flow. `import_legacy.py` classifies the old entry, copies data and options,
+re-keys entity and device registry rows, and removes the old entry only
+after the new one owns those rows. Unique-id rewrites after the first poll
+live in `migration.py`. `async_migrate_entry` only upgrades a `ha_solis`
+entry's version. Startup does not import leftover `solis` entries.
 
 ## Behaviour
 
-- **Config entries.** Version 1 (solis-sensor 4.x: `portal_domain`,
-  `portal_key_id`, `portal_secret`, `portal_plant_id`, `refresh_ok`,
-  `request_timeout`) becomes version 2; the portal password is dropped on
-  purpose. Version 3 adds `source` (cloud for migrated entries). An entry
-  that had the control API enabled gets the non-fixable `legacy_control` repair (with a learn-more link)
-  explaining that control is not carried over; schedules already on the
-  inverter are left alone.
+- **Config entries.** A leftover entry is classified from its data shape:
+  solis-sensor keys (`portal_*`) or version 1 without ha-solis keys, versus
+  ha-solis keys (`key_id`, `logger_host`, `source`, `station_ids`) or
+  version 2+. Version 1 solis-sensor data is converted (`portal_*` dropped,
+  password dropped on purpose) and stored as version 3 with `source` cloud.
+  A previous ha-solis entry keeps its data and options. An entry that had
+  the control API enabled gets the non-fixable `legacy_control` repair
+  (with a learn-more link) explaining that control is not carried over;
+  schedules already on the inverter are left alone. The import is
+  idempotent: a second run finds nothing left, cancel leaves the old entry,
+  and a confirmed import that was interrupted finishes on the next setup of
+  the new entry.
 - **Entity ids.** Unique ids `{serial}{config name} {sensor label}` (spaces
   as underscores, English labels from upstream's `SENSOR_TYPES`) become
   `{serial}_{key}`, including phase (voltage, current and `Grid Phase{n}

@@ -1,23 +1,27 @@
 """The Solis integration.
 
 This is a rewrite of hultenvp/solis-sensor (Apache-2.0), not a GitHub fork.
-The domain stays ``solis`` so replacing that custom component keeps config
-entries and, after unique-id migration, entity history.
+The domain is ``ha_solis``. Previous ``solis`` entries are imported only when
+the user starts and confirms that step in the config flow.
 """
 
 from __future__ import annotations
 
 import logging
+from typing import Any
 
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP, Platform
 from homeassistant.core import Event, HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
-from homeassistant.helpers import device_registry as dr, issue_registry as ir
+from homeassistant.helpers import (
+    config_validation as cv,
+    device_registry as dr,
+    issue_registry as ir,
+)
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import SolisCloudClient
-from .config_flow import migrate_entry_data
 from .const import (
     CONF_API_URL,
     CONF_ENDPOINT_INTERVAL,
@@ -54,6 +58,7 @@ from .const import (
     SOURCE_CLOUD,
 )
 from .coordinator import LEARN_MORE, SolisCoordinator, snapshot_store
+from .import_legacy import async_finish_import, async_refresh_import_issue, migrate_entry_data
 from .local_transport import SolisLocalTransport, SolisPriorityTransport
 from .loggers import kind_label
 from .migration import (
@@ -73,9 +78,19 @@ PLATFORMS: tuple[Platform, ...] = (Platform.SENSOR, Platform.BINARY_SENSOR)
 
 type SolisConfigEntry = ConfigEntry[SolisCoordinator]
 
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+
+async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
+    """Point leftover ``solis`` entries at the import flow. Does not migrate."""
+    del config
+    async_refresh_import_issue(hass)
+    return True
+
 
 async def async_setup_entry(hass: HomeAssistant, entry: SolisConfigEntry) -> bool:
     """Set up one Solis account, local logger first when it is configured."""
+    await async_finish_import(hass, entry)
     transport = _build_transport(hass, entry)
     coordinator = SolisCoordinator(hass, entry, transport)
     try:
@@ -256,7 +271,7 @@ def _store_logger_host(hass: HomeAssistant, entry: SolisConfigEntry, host: str, 
 
 
 async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Migrate a solis-sensor 4.x entry, then mark cloud-only entries as version 3."""
+    """Upgrade a ha_solis config entry to version 3. Does not import old domains."""
     if entry.version > 3:
         _LOGGER.error("This Solis config entry was written by a newer release; not loading it")
         return False

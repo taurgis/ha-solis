@@ -20,18 +20,22 @@ from .conftest import entry_data, entry_options
 from .flow_helpers import logger_form, pick, start_user
 from .test_coordinator import _entry, _issue_keys, _Scripted, _snapshot
 from .test_web_stick import _Cloud, _cloud_snapshot, _transport
-from custom_components.solis import async_migrate_entry, async_remove_entry, local_transport as lt
-from custom_components.solis.cloud_fill import fill_from_cloud
-from custom_components.solis.const import DOMAIN, LOGGER_WEB, SOURCE_BOTH, WEB_DEFAULT_PASSWORD
-from custom_components.solis.coordinator import SolisCoordinator, snapshot_store
-from custom_components.solis.energy import consider_energy
-from custom_components.solis.errors import SolisAuthError, SolisClockError, SolisLoggerOffline
-from custom_components.solis.local_transport import SolisPriorityTransport, asleep_snapshot
-from custom_components.solis.loggers.web import _complete, parse_inverter
-from custom_components.solis.parser import parse_epoch
-from custom_components.solis.registers import _scale
-from custom_components.solis.solarman import ModbusTcpClient, parse_discovery
-from custom_components.solis.units import as_float
+from custom_components.ha_solis import (
+    async_migrate_entry,
+    async_remove_entry,
+    local_transport as lt,
+)
+from custom_components.ha_solis.cloud_fill import fill_from_cloud
+from custom_components.ha_solis.const import DOMAIN, LOGGER_WEB, SOURCE_BOTH, WEB_DEFAULT_PASSWORD
+from custom_components.ha_solis.coordinator import SolisCoordinator, snapshot_store
+from custom_components.ha_solis.energy import consider_energy
+from custom_components.ha_solis.errors import SolisAuthError, SolisClockError, SolisLoggerOffline
+from custom_components.ha_solis.local_transport import SolisPriorityTransport, asleep_snapshot
+from custom_components.ha_solis.loggers.web import _complete, parse_inverter
+from custom_components.ha_solis.parser import parse_epoch
+from custom_components.ha_solis.registers import _scale
+from custom_components.ha_solis.solarman import ModbusTcpClient, parse_discovery
+from custom_components.ha_solis.units import as_float
 from mock_soliscloud.web_stick import WebStickEmulator
 
 PAGE = "1031000000000001;0F000F;E4;38.4;382;2.800000;21986;NO;"
@@ -106,8 +110,8 @@ async def test_the_cloud_is_read_once_while_the_stick_is_paused(
     stick: WebStickEmulator,
 ) -> None:
     """A wrong password is degraded on the cloud, read once; the coordinator starts reauth."""
-    from custom_components.solis.errors import SolisLoggerBusy
-    from custom_components.solis.web_transport import SolisWebTransport
+    from custom_components.ha_solis.errors import SolisLoggerBusy
+    from custom_components.ha_solis.web_transport import SolisWebTransport
 
     cloud = _Cloud()
     wrong = SolisWebTransport("127.0.0.1", "nope", port=stick.port, timeout=2)

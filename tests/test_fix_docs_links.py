@@ -10,7 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 import re
 
-from custom_components.solis.coordinator import LEARN_MORE
+from custom_components.ha_solis.coordinator import LEARN_MORE
 
 ROOT = Path(__file__).resolve().parents[1]
 _HEADING = re.compile(r"^#{1,6}\s+(.+?)\s*#*\s*$", re.MULTILINE)

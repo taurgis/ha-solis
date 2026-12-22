@@ -7,7 +7,7 @@ title: Solis for Home Assistant — goal and requirements
 
 ## Goal
 
-ha-solis is a read-only Home Assistant integration (domain `solis`) that brings
+ha-solis is a read-only Home Assistant integration (domain `ha_solis`) that brings
 a Solis installation into Home Assistant: plants, inverters, batteries, alarms,
 data loggers and export power managers (EPMs). It reads the SolisCloud Platform
 API v2, a data logger on the LAN, or both. It is a drop-in replacement for
@@ -30,7 +30,7 @@ way.
 Home Assistant users with a Solis inverter: grid or hybrid, single or three
 phase, with or without a battery — including users migrating from
 hultenvp/solis-sensor. Installed through HACS or by copying
-`custom_components/solis`; the minimum Home Assistant version is the one in
+`custom_components/ha_solis`; the minimum Home Assistant version is the one in
 `hacs.json` (2025.10.0).
 
 ## Capabilities
@@ -62,8 +62,10 @@ hultenvp/solis-sensor. Installed through HACS or by copying
   faults a person can act on outside Home Assistant (clock, empty plant,
   closed port, down gateway, wrong framing); none for night, an outage or
   abnormal cloud data.
-- **Migration from hultenvp/solis-sensor.** Config entries and legacy entity
-  and device ids are rewritten on startup so history carries over.
+- **Import from leftover `solis` entries.** Config entries from this project
+  through v0.7.1 and from hultenvp/solis-sensor are imported only when the
+  user starts and confirms that step. Entity ids stay the same so history
+  carries over. Startup does not migrate.
 - **Discovery and moving addresses.** Solarman / IGEN sticks are matched over
   DHCP (IGEN OUIs) and UDP; a new one is offered as a discovered entry with a
   confirm step, and a known logger is followed to its new address. A logger
@@ -78,8 +80,10 @@ hultenvp/solis-sensor. Installed through HACS or by copying
   no local Modbus writes. Polling the control API drops the logger's cloud
   session, and a wrong register map can change charge behaviour.
 - **The legacy Ginlong `/cpro/` portal API.**
-- **Running beside hultenvp/solis-sensor.** The domain stays `solis` so history
-  carries over; side-by-side evaluation needs a second Home Assistant.
+- **Running beside hultenvp/solis-sensor.** The domains differ (`ha_solis` and
+  `solis`). History carries over through the explicit import, which keeps
+  entity ids. Side-by-side evaluation still needs the leftover `solis`
+  folder removed after import.
 - **Config subentries per plant**, **integration-derived energy sensors**, and
   **`device_class: energy_storage`**. Subentries would put existing entity ids
   at risk; derived sensors and stored-energy figures would invent data the

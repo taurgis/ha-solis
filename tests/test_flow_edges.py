@@ -12,8 +12,8 @@ from homeassistant.data_entry_flow import FlowResultType
 
 from .conftest import entry_data, entry_options
 from .flow_helpers import pick, start_user
-from custom_components.solis.config_flow import _normalize_url, migrate_entry_data
-from custom_components.solis.const import DOMAIN
+from custom_components.ha_solis.config_flow import _normalize_url, migrate_entry_data
+from custom_components.ha_solis.const import DOMAIN
 from mock_soliscloud.catalog import KEY_ID, SECRET
 
 
@@ -101,7 +101,7 @@ async def test_reconfigure_aborts_when_the_cloud_is_down(
     entry.add_to_hass(hass)
     state.mode = "server_error"
     result = await entry.start_reconfigure_flow(hass)
-    with patch("custom_components.solis.api.asyncio.sleep", new=AsyncMock()):
+    with patch("custom_components.ha_solis.api.asyncio.sleep", new=AsyncMock()):
         result = await pick(hass, result["flow_id"], "stations")
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "cannot_connect"
@@ -123,7 +123,7 @@ async def test_reauth_rejects_a_key_of_another_account(
     state.key_id = "other-key"
     result = await entry.start_reauth_flow(hass)
     with patch(
-        "custom_components.solis.config_flow._fetch_stations",
+        "custom_components.ha_solis.config_flow._fetch_stations",
         new=AsyncMock(return_value={"999": "Someone else"}),
     ):
         result = await hass.config_entries.flow.async_configure(

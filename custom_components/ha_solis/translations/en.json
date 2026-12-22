@@ -8,7 +8,22 @@
         "menu_options": {
           "cloud": "SolisCloud only",
           "local": "Local stick only",
-          "both": "Local stick with SolisCloud backup"
+          "both": "Local stick with SolisCloud backup",
+          "import_legacy": "Import an existing Solis setup"
+        }
+      },
+      "import_legacy": {
+        "title": "Import an existing Solis setup",
+        "description": "Choose the inverter or plant to import. Entity IDs and history are kept.",
+        "data": {
+          "entry_id": "Existing setup"
+        }
+      },
+      "import_confirm": {
+        "title": "Confirm import",
+        "description": "Import {name}? This copies the saved settings, keeps entity IDs and history, and then removes the old Solis entry. Nothing is changed until you confirm.",
+        "data": {
+          "confirm": "Import this setup"
         }
       },
       "cloud": {
@@ -186,7 +201,10 @@
       "not_solis_logger": "That device is not a Solarman stick.",
       "reauth_successful": "Authentication refreshed.",
       "reconfigure_successful": "Configuration updated.",
-      "wrong_account": "That API key cannot see the plants this entry reads, so it belongs to a different account. To switch accounts, use Reconfigure."
+      "wrong_account": "That API key cannot see the plants this entry reads, so it belongs to a different account. To switch accounts, use Reconfigure.",
+      "nothing_to_import": "There is no previous Solis or solis-sensor setup to import.",
+      "import_cancelled": "The import was cancelled. The existing setup was left unchanged.",
+      "import_finished": "The existing Solis setup was imported."
     }
   },
   "issues": {
@@ -197,6 +215,10 @@
     "no_inverters": {
       "title": "SolisCloud returned no inverters",
       "description": "The plant list or inverter list was empty. Check in SolisCloud that the plant still exists, still has an inverter, and is visible to the account that owns the API key. Use Reconfigure on the Solis entry to choose the plants again. Solis error 'abnormal data' can look like this too. The last successful inverter list is kept for a few polls, and this notice clears when inverters are returned."
+    },
+    "import_legacy": {
+      "title": "Import your previous Solis setup",
+      "description": "Home Assistant still has a Solis setup stored under the old solis domain. Add the Solis integration and choose Import an existing Solis setup. Nothing is moved until you confirm. After importing, remove the leftover custom_components/solis folder if it is still there, then restart."
     },
     "legacy_control": {
       "title": "Inverter control was not migrated",

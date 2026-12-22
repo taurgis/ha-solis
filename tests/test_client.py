@@ -7,8 +7,8 @@ from datetime import UTC, datetime, timedelta
 from aiohttp import ClientSession
 import pytest
 
-from custom_components.solis.api import SolisCloudClient
-from custom_components.solis.errors import (
+from custom_components.ha_solis.api import SolisCloudClient
+from custom_components.ha_solis.errors import (
     SolisAuthError,
     SolisDataError,
     SolisRateLimitError,

@@ -57,7 +57,7 @@ features:
 - Free and Apache-2.0
 - Read-only
 - Home Assistant 2025.10 or newer
-- Can replace solis-sensor and keep entity IDs
+- Can import solis-sensor or an earlier Solis release and keep entity IDs
 - [![Latest release](https://img.shields.io/github/v/release/taurgis/ha-solis?label=release&color=b06118)](https://github.com/taurgis/ha-solis/releases)
 
 </div>
@@ -88,7 +88,7 @@ Lab views against the mock SolisCloud API. The numbers are sample data.
 You're set if:
 
 - You have a **Solis inverter** you can read through SolisCloud or a supported local stick: grid or hybrid, single phase or three phase, with or without a battery.
-- You run **Home Assistant 2025.10.0 or newer**, with [HACS](https://hacs.xyz/) or by copying `custom_components/solis` into your config directory.
+- You run **Home Assistant 2025.10.0 or newer**, with [HACS](https://hacs.xyz/) or by copying `custom_components/ha_solis` into your config directory.
 - For SolisCloud, you can create an **API key** under Account → Basic settings → API management. The key ID and secret are enough. Your portal username and password are not used. Solis sometimes shows that page only after a support ticket.
 - For a local stick, Home Assistant and the stick are on the **same network**, and you can set it up while the inverter is producing. The stick is powered by the inverter and is off at night.
 
@@ -96,11 +96,11 @@ This is not the integration to change inverter settings or battery schedules, an
 
 ## Three steps to live readings
 
-1. **Install** from HACS as a custom repository (`https://github.com/taurgis/ha-solis`, category Integration), or copy `custom_components/solis`, then restart Home Assistant.
-2. **Add Solis** under Settings → Devices & services → Add integration, and pick **SolisCloud only**, **Local stick only**, or **Local stick with SolisCloud backup**.
+1. **Install** from HACS as a custom repository (`https://github.com/taurgis/ha-solis`, category Integration), or copy `custom_components/ha_solis`, then restart Home Assistant.
+2. **Add Solis** under Settings → Devices & services → Add integration, and pick **SolisCloud only**, **Local stick only**, **Local stick with SolisCloud backup**, or **Import an existing Solis setup**.
 3. **Connect.** For SolisCloud, paste the key ID and secret and choose the plants. For a stick, Auto-detect works for most loggers. Reserve the stick's IP address in your router so it does not change.
 
-Replacing [hultenvp/solis-sensor](https://github.com/hultenvp/solis-sensor)? Remove the old copy first. Both use the `solis` domain, so this one can keep your entity IDs. [Installation](/installation#replacing-hultenvp-solis-sensor) has the steps.
+Replacing [hultenvp/solis-sensor](https://github.com/hultenvp/solis-sensor), or upgrading from Solis v0.7.1 or earlier? Install this release, then import the existing setup from the config flow. Entity IDs and history are kept. [Installation](/installation#replacing-hultenvp-solis-sensor) has the steps.
 
 <div class="sol-cta">
 

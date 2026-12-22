@@ -42,11 +42,11 @@ def _load_solarman() -> types.ModuleType:
     parent = types.ModuleType("custom_components")
     parent.__path__ = [str(ROOT / "custom_components")]
     sys.modules["custom_components"] = parent
-    package = types.ModuleType("custom_components.solis")
-    package.__path__ = [str(ROOT / "custom_components" / "solis")]
-    package.__package__ = "custom_components.solis"
-    sys.modules["custom_components.solis"] = package
-    from custom_components.solis import solarman
+    package = types.ModuleType("custom_components.ha_solis")
+    package.__path__ = [str(ROOT / "custom_components" / "ha_solis")]
+    package.__package__ = "custom_components.ha_solis"
+    sys.modules["custom_components.ha_solis"] = package
+    from custom_components.ha_solis import solarman
 
     return solarman
 

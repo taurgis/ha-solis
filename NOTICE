@@ -14,7 +14,7 @@ V2.0 and the earlier API PDFs distributed with hultenvp/solis-sensor.
 
 This project is not affiliated with Ginlong Technologies or Solis.
 Solis, SolisCloud and Ginlong are trademarks of their respective owners.
-The icons under custom_components/solis/brand/ are original and are not
+The icons under custom_components/ha_solis/brand/ are original and are not
 the Solis logo.
 
 You may use, modify and redistribute this project under the Apache License,

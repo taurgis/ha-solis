@@ -235,13 +235,21 @@ changed: battery schedules already stored there keep running. The repair is
 for information only; dismiss it once you have read it. It survives a
 restart and is removed with the entry.
 
+### Import your previous Solis setup
+
+Repair `import_legacy`: Home Assistant still has a config entry under the
+old `solis` domain. Add Solis and choose **Import an existing Solis setup**.
+The repair does not move anything by itself.
+
 ### Two Solis integrations
 
-`hultenvp/solis-sensor` and this rewrite share the `solis` folder. Only one
-can be installed. Remove the other and restart.
+This release installs into `custom_components/ha_solis`. Earlier Solis
+releases and `hultenvp/solis-sensor` used `custom_components/solis`. After
+you import, delete the leftover `solis` folder and restart. While that
+folder remains, Home Assistant can still load the old integration.
 
 ### Duplicate entities after migration
 
-Reload the entry. Migration keeps the legacy entity ID when both the old and
-the new unique ID exist. An inverter that was offline at the first restart
-is migrated when it next appears.
+Reload the entry. Import keeps the old entity ID when the registry row is
+still there. An inverter that was offline at the first poll is migrated
+when it next appears.
