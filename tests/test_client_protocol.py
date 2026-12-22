@@ -9,11 +9,11 @@ from unittest.mock import AsyncMock, patch
 from aiohttp import ClientSession, web
 import pytest
 
-from custom_components.solis.api import (
+from custom_components.ha_solis.api import (
     SolisCloudClient,
     _retry_after,
 )
-from custom_components.solis.errors import (
+from custom_components.ha_solis.errors import (
     SolisAuthError,
     SolisClockError,
     SolisCloudError,
@@ -21,7 +21,7 @@ from custom_components.solis.errors import (
     SolisServerError,
     SolisTimeoutError,
 )
-from custom_components.solis.signing import content_md5, signed_headers, string_to_sign
+from custom_components.ha_solis.signing import content_md5, signed_headers, string_to_sign
 
 
 def test_string_to_sign_is_five_lines() -> None:
@@ -41,7 +41,7 @@ def test_wrong_path_or_secret_does_not_match() -> None:
         body=body,
         moment=moment,
     )
-    from custom_components.solis.signing import signature_matches
+    from custom_components.ha_solis.signing import signature_matches
 
     assert not signature_matches(
         secret="other",
@@ -236,7 +236,7 @@ async def test_timeout_is_retried() -> None:
     async with ClientSession() as session:
         client = _client("http://127.0.0.1", session, attempts=2)
         client._post_once = post_once  # type: ignore[method-assign]
-        with patch("custom_components.solis.api.asyncio.sleep", new=AsyncMock()):
+        with patch("custom_components.ha_solis.api.asyncio.sleep", new=AsyncMock()):
             assert await client.user_station_list() == []
     assert calls["n"] == 2
 

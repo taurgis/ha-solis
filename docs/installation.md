@@ -11,7 +11,7 @@ Requires Home Assistant 2025.10.0 or newer.
 
 ## Manual
 
-Copy `custom_components/solis` into `config/custom_components/solis` and
+Copy `custom_components/ha_solis` into `config/custom_components/ha_solis` and
 restart Home Assistant.
 
 ## Before you add the integration
@@ -56,17 +56,31 @@ Needed for **Local stick only** and **Local stick with SolisCloud backup**.
 Then add the integration and pick the connection on the first screen. The
 forms are described in [Configuration](configuration.md).
 
+## Importing an earlier Solis release (domain `solis`)
+
+Releases of this project up to v0.7.1 used the domain `solis` and the folder
+`custom_components/solis`. This release uses `ha_solis`. Install it, restart,
+then add Solis and choose **Import an existing Solis setup**. Confirm the
+inverter or plant. Entity IDs, history and device customisations are kept.
+The old entry is removed only after the new one is in place. Nothing is
+imported at startup.
+
+After the import, delete `custom_components/solis` if that folder is still
+there, then restart. While it remains, Home Assistant can still load the old
+integration.
+
 ## Replacing hultenvp/solis-sensor
 
-Both integrations use the domain `solis` and the same folder. Remove the
-old copy, install this one and restart. The existing config entry migrates,
-and entity IDs are kept when the old registry rows are still present. See
-the migration section in the [README](https://github.com/taurgis/ha-solis#migrating-from-hultenvpsolis-sensor).
+solis-sensor used the domain `solis` and `custom_components/solis`. Remove
+that copy, install this integration (`custom_components/ha_solis`) and
+restart. Add Solis, choose **Import an existing Solis setup**, match the
+plant and confirm. Entity IDs are kept when the old registry rows are still
+present. See the migration section in the
+[README](https://github.com/taurgis/ha-solis#migrating-from-hultenvpsolis-sensor).
 
-The migrated entry reads SolisCloud. To move it to a local stick, with or
+The imported entry reads SolisCloud. To move it to a local stick, with or
 without SolisCloud as a backup, use **Reconfigure → Local stick** and then,
 for the stick alone, **Reconfigure → Connection**. Entity IDs and history are
 kept. See [Reconfigure](configuration.md#reconfigure).
 
-Do not run both at once. Installing this under another domain would not
-keep recorder history.
+Do not leave the old `solis` folder installed beside this one.

@@ -9,8 +9,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 
 from .conftest import mock_entry
-from custom_components.solis.const import DOMAIN
-from custom_components.solis.migration import legacy_unique_id
+from custom_components.ha_solis.const import DOMAIN
+from custom_components.ha_solis.migration import legacy_unique_id
 from mock_soliscloud.catalog import GRID_SERIAL, HYBRID_SERIAL, NORTH_SERIAL, STALE_SERIAL
 
 
@@ -122,7 +122,7 @@ async def test_failure_then_recovery(hass: HomeAssistant, solis_server: tuple[An
     entity = "sensor.north_roof_s6_gr1p5k_ac_power"
     total = "sensor.north_roof_s6_gr1p5k_energy_total"
     state.mode = "server_error"
-    with patch("custom_components.solis.api.asyncio.sleep", new=AsyncMock()):
+    with patch("custom_components.ha_solis.api.asyncio.sleep", new=AsyncMock()):
         await _refresh(hass, entry)
         await _refresh(hass, entry)
         assert _number(hass, entity) == 1250
@@ -151,7 +151,7 @@ async def test_inverter_list_failure_keeps_devices(
     state, url = solis_server
     entry = await _setup(hass, url)
     state.fail_inverter_list = True
-    with patch("custom_components.solis.api.asyncio.sleep", new=AsyncMock()):
+    with patch("custom_components.ha_solis.api.asyncio.sleep", new=AsyncMock()):
         await _refresh(hass, entry)
     assert hass.states.get("sensor.barn_hybrid_ac_power") is not None
     assert _number(hass, "sensor.barn_hybrid_ac_power") == 3500
@@ -161,7 +161,7 @@ async def test_diagnostics_redact(hass: HomeAssistant, solis_server: tuple[Any, 
     """Secrets and coordinates are removed from diagnostics."""
     _state_obj, url = solis_server
     entry = await _setup(hass, url)
-    from custom_components.solis.diagnostics import async_get_config_entry_diagnostics
+    from custom_components.ha_solis.diagnostics import async_get_config_entry_diagnostics
 
     payload = await async_get_config_entry_diagnostics(hass, entry)
     assert payload["entry"]["data"]["key_secret"] == "**REDACTED**"

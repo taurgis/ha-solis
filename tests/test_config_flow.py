@@ -13,7 +13,7 @@ from homeassistant.data_entry_flow import FlowResultType
 
 from .conftest import entry_data, entry_options
 from .flow_helpers import pick, start_user
-from custom_components.solis.const import DOMAIN
+from custom_components.ha_solis.const import DOMAIN, LEGACY_DOMAIN
 from mock_soliscloud.catalog import KEY_ID, SECRET
 
 
@@ -22,7 +22,7 @@ async def test_user_flow_creates_entry(hass: HomeAssistant, solis_server: tuple[
     _state, url = solis_server
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
     assert result["type"] is FlowResultType.MENU
-    assert result["menu_options"] == ["cloud", "local", "both"]
+    assert result["menu_options"] == ["cloud", "local", "both", "import_legacy"]
     result = await pick(hass, result["flow_id"], "cloud")
     assert result["step_id"] == "cloud"
     result = await hass.config_entries.flow.async_configure(
@@ -189,7 +189,7 @@ async def test_local_options_allow_a_30_second_poll(hass: HomeAssistant) -> None
     entry.add_to_hass(hass)
     result = await hass.config_entries.options.async_init(entry.entry_id)
     # Saving options reloads the entry; the stick itself is not under test here.
-    with patch("custom_components.solis.async_setup_entry", return_value=True) as setup:
+    with patch("custom_components.ha_solis.async_setup_entry", return_value=True) as setup:
         result = await hass.config_entries.options.async_configure(
             result["flow_id"],
             {"scan_interval": 30, "time_zone": "auto"},
@@ -205,7 +205,7 @@ async def test_migrate_legacy_entry(hass: HomeAssistant, solis_server: tuple[Any
     """A solis-sensor 4.x entry becomes version 2 and drops the control password."""
     _state, url = solis_server
     entry = MockConfigEntry(
-        domain=DOMAIN,
+        domain=LEGACY_DOMAIN,
         data={
             "portal_domain": url,
             "portal_username": "owner@example.com",
@@ -223,11 +223,23 @@ async def test_migrate_legacy_entry(hass: HomeAssistant, solis_server: tuple[Any
     entry.add_to_hass(hass)
     await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    assert entry.version == 3
-    assert entry.data["source"] == "cloud"
-    assert entry.data["key_id"] == KEY_ID
-    assert entry.data["legacy_name"] == "Roof"
-    assert "portal_password" not in entry.data
-    assert entry.options["request_timeout"] == 25
-    assert entry.options["scan_interval"] == 180
-    assert entry.state is not None
+    # Startup must not migrate a leftover solis-sensor entry.
+    assert entry.version == 1
+    assert "portal_password" in entry.data
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": "import_legacy"}
+    )
+    assert result["step_id"] == "import_confirm"
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"confirm": True})
+    await hass.async_block_till_done()
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    imported = result["result"]
+    assert imported.version == 3
+    assert imported.data["source"] == "cloud"
+    assert imported.data["key_id"] == KEY_ID
+    assert imported.data["legacy_name"] == "Roof"
+    assert "portal_password" not in imported.data
+    assert imported.options["request_timeout"] == 25
+    assert imported.options["scan_interval"] == 180
+    assert hass.config_entries.async_get_entry(entry.entry_id) is None

@@ -15,15 +15,15 @@ from homeassistant.helpers import entity_registry as er, issue_registry as ir
 
 from .flow_helpers import pick
 from .test_runtime import _number, _refresh, _setup, _state
-from custom_components.solis.api import SolisCloudClient
-from custom_components.solis.const import DOMAIN
-from custom_components.solis.errors import SolisServerError
-from custom_components.solis.models import (
+from custom_components.ha_solis.api import SolisCloudClient
+from custom_components.ha_solis.const import DOMAIN
+from custom_components.ha_solis.errors import SolisServerError
+from custom_components.ha_solis.models import (
     SolisSnapshot,
     snapshot_from_dict,
     snapshot_to_dict,
 )
-from custom_components.solis.parser import parse_inverter, parse_station
+from custom_components.ha_solis.parser import parse_inverter, parse_station
 from mock_soliscloud.app import MockState, create_app
 from mock_soliscloud.catalog import (
     HYBRID_SERIAL,
@@ -37,7 +37,7 @@ from mock_soliscloud.catalog import (
 
 POWER = "sensor.north_roof_s6_gr1p5k_ac_power"
 TOTAL = "sensor.north_roof_s6_gr1p5k_energy_total"
-_SLEEP = "custom_components.solis.api.asyncio.sleep"
+_SLEEP = "custom_components.ha_solis.api.asyncio.sleep"
 
 
 def test_snapshot_roundtrip_drops_location() -> None:

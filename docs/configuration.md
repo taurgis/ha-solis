@@ -6,7 +6,7 @@ Solis. Not sure which connection to choose? See
 
 ## First step: how to read the inverter
 
-The first screen is a menu with three choices:
+The first screen is a menu:
 
 - **SolisCloud only.** Asks for the API URL, key ID and secret, then which
   plants to add. Works for every stick, from anywhere.
@@ -15,6 +15,10 @@ The first screen is a menu with three choices:
 - **Local stick with SolisCloud backup.** Asks for the SolisCloud key and
   plants first, then the stick. The stick is read first; SolisCloud fills in
   when the stick is busy and supplies values the stick does not have.
+- **Import an existing Solis setup.** Moves a leftover setup that still uses
+  the old `solis` domain (an earlier release of this integration, or
+  hultenvp/solis-sensor). You pick the inverter or plant when more than one
+  is stored, then confirm. Nothing is moved until you confirm.
 
 ### SolisCloud form
 

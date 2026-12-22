@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from custom_components.solis.parser import (
+from custom_components.ha_solis.parser import (
     parse_epoch,
     parse_inverter,
     parse_offset_hours,

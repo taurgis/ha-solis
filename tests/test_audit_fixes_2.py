@@ -19,24 +19,24 @@ from .conftest import entry_data, entry_options
 from .flow_helpers import logger_form, pick
 from .test_coordinator import _entry, _snapshot
 from .test_web_stick import _Cloud, _cloud_snapshot, _transport
-from custom_components.solis import async_remove_config_entry_device, local_transport as lt
-from custom_components.solis.cloud_fill import fill_from_cloud
-from custom_components.solis.config_flow import _normalize_url
-from custom_components.solis.const import (
+from custom_components.ha_solis import async_remove_config_entry_device, local_transport as lt
+from custom_components.ha_solis.cloud_fill import fill_from_cloud
+from custom_components.ha_solis.config_flow import _normalize_url
+from custom_components.ha_solis.const import (
     DOMAIN,
     LOGGER_WEB,
     SOURCE_BOTH,
     SOURCE_CLOUD,
     SOURCE_LOCAL,
 )
-from custom_components.solis.coordinator import SolisCoordinator
-from custom_components.solis.diagnostics import async_get_config_entry_diagnostics
-from custom_components.solis.errors import SolisLoggerOffline
-from custom_components.solis.local_transport import SolisPriorityTransport
-from custom_components.solis.loggers.rtu import RtuTcpClient
-from custom_components.solis.loggers.web import WebStickClient
-from custom_components.solis.registers import decode_string
-from custom_components.solis.solarman import (
+from custom_components.ha_solis.coordinator import SolisCoordinator
+from custom_components.ha_solis.diagnostics import async_get_config_entry_diagnostics
+from custom_components.ha_solis.errors import SolisLoggerOffline
+from custom_components.ha_solis.local_transport import SolisPriorityTransport
+from custom_components.ha_solis.loggers.rtu import RtuTcpClient
+from custom_components.ha_solis.loggers.web import WebStickClient
+from custom_components.ha_solis.registers import decode_string
+from custom_components.ha_solis.solarman import (
     SolarmanClient,
     _is_lan_address,
     discover_sticks,
@@ -105,7 +105,7 @@ async def test_a_huge_content_length_is_a_page_fault_not_a_crash(
     port = server.sockets[0].getsockname()[1]
     try:
         client = WebStickClient("127.0.0.1", "x", port=port, timeout=1)
-        from custom_components.solis.errors import SolisLoggerBusy
+        from custom_components.ha_solis.errors import SolisLoggerBusy
 
         with pytest.raises(SolisLoggerBusy):
             await client.read_inverter()
@@ -302,7 +302,7 @@ async def test_identity_is_learned_after_a_failed_first_cloud_read(
 
         async def async_read(self) -> Any:
             if self.broken:
-                from custom_components.solis.errors import SolisCloudError
+                from custom_components.ha_solis.errors import SolisCloudError
 
                 raise SolisCloudError("down")
             return await super().async_read()

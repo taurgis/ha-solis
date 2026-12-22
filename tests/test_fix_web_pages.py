@@ -4,10 +4,14 @@ from __future__ import annotations
 
 import pytest
 
-from custom_components.solis.const import LOGGER_WEB, REASON_WEB_AUTH, REASON_WEB_PAGE
-from custom_components.solis.errors import SolisLoggerAuthError, SolisLoggerBusy, SolisLoggerOffline
-from custom_components.solis.local_transport import LoggerRequest
-from custom_components.solis.loggers.web import (
+from custom_components.ha_solis.const import LOGGER_WEB, REASON_WEB_AUTH, REASON_WEB_PAGE
+from custom_components.ha_solis.errors import (
+    SolisLoggerAuthError,
+    SolisLoggerBusy,
+    SolisLoggerOffline,
+)
+from custom_components.ha_solis.local_transport import LoggerRequest
+from custom_components.ha_solis.loggers.web import (
     INVERTER_PATH,
     STATUS_PATH,
     WebStickClient,
@@ -19,7 +23,7 @@ from custom_components.solis.loggers.web import (
     parse_status,
     parse_status_collector,
 )
-from custom_components.solis.web_transport import SolisWebTransport, probe_web
+from custom_components.ha_solis.web_transport import SolisWebTransport, probe_web
 from mock_soliscloud.web_stick import LAYOUT_STATUS, WebStickEmulator
 
 PASSWORD = "123456789"

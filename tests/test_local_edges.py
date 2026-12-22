@@ -14,15 +14,19 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 
 from .flow_helpers import logger_form, pick
-from custom_components.solis import (
+from custom_components.ha_solis import (
     _store_inverter_serial,
     _store_text,
     async_remove_config_entry_device,
 )
-from custom_components.solis.const import DOMAIN
-from custom_components.solis.coordinator import SolisCoordinator
-from custom_components.solis.errors import SolisLoggerBusy, SolisLoggerOffline, logger_failure_text
-from custom_components.solis.local_transport import (
+from custom_components.ha_solis.const import DOMAIN
+from custom_components.ha_solis.coordinator import SolisCoordinator
+from custom_components.ha_solis.errors import (
+    SolisLoggerBusy,
+    SolisLoggerOffline,
+    logger_failure_text,
+)
+from custom_components.ha_solis.local_transport import (
     LoggerProbe,
     SolisLocalTransport,
     SolisPriorityTransport,
@@ -37,10 +41,10 @@ from custom_components.solis.local_transport import (
     placeholder_serial,
     probe_logger,
 )
-from custom_components.solis.migration import async_adopt_inverter_serial
-from custom_components.solis.models import InverterSnapshot, SolisSnapshot
-from custom_components.solis.registers import device_model_name, firmware_version, inverter_state
-from custom_components.solis.solarman import (
+from custom_components.ha_solis.migration import async_adopt_inverter_serial
+from custom_components.ha_solis.models import InverterSnapshot, SolisSnapshot
+from custom_components.ha_solis.registers import device_model_name, firmware_version, inverter_state
+from custom_components.ha_solis.solarman import (
     ModbusException,
     build_mbap,
     build_request,
@@ -166,7 +170,7 @@ async def test_frame_edges() -> None:
     long_frame[0] = 0xA5
     long_frame[-1] = 0x15
     long_frame[1:3] = (600).to_bytes(2, "little")
-    from custom_components.solis.solarman import _local_target, modbus_from_frame
+    from custom_components.ha_solis.solarman import _local_target, modbus_from_frame
 
     with pytest.raises(ValueError):
         modbus_from_frame(bytes(long_frame))
@@ -197,7 +201,7 @@ async def test_frame_edges() -> None:
         decode_mbap(b"\x00\x01\x00\x00\x00\x04\x01\x04\x01\x00")
     piped = OSError(errno.EPIPE, "broken pipe")
     assert isinstance(classify_io(piped, connected=True), SolisLoggerBusy)
-    from custom_components.solis.solarman import SolarmanClient
+    from custom_components.ha_solis.solarman import SolarmanClient
 
     paced = SolarmanClient("127.0.0.1", 1, timeout=0.2, gap=0.01)
     await paced._pace()
@@ -343,7 +347,7 @@ async def test_reconfigure_reports_a_reset(
     hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch, socket_enabled: None
 ) -> None:
     """Attaching a stick that resets says busy, not asleep."""
-    from custom_components.solis import config_flow as flow
+    from custom_components.ha_solis import config_flow as flow
 
     async def _busy(*_args: object, **_kwargs: object) -> None:
         raise SolisLoggerBusy("reset")
@@ -470,7 +474,7 @@ def test_checksum_and_mbap_decode() -> None:
     assert decode_mbap(good) == [60]
     response = build_response(SERIAL, 1, rtu_read(1, 3004, 1))
     with pytest.raises(ValueError):
-        from custom_components.solis.solarman import modbus_from_frame
+        from custom_components.ha_solis.solarman import modbus_from_frame
 
         broken = bytearray(response)
         broken[-2] ^= 0xFF
@@ -479,7 +483,7 @@ def test_checksum_and_mbap_decode() -> None:
 
 async def test_heartbeat_is_skipped(socket_enabled: None) -> None:
     """An unsolicited 0x4710 frame does not hide the Modbus response."""
-    from custom_components.solis.solarman import SolarmanClient
+    from custom_components.ha_solis.solarman import SolarmanClient
 
     request_holder: list[bytes] = []
 
@@ -540,7 +544,7 @@ async def test_priority_local_only_holds_the_last_sample(socket_enabled: None) -
 
 async def test_router_edges() -> None:
     """Cloud failures and a paused logger without a previous sample stay explicit."""
-    from custom_components.solis.errors import SolisCloudError
+    from custom_components.ha_solis.errors import SolisCloudError
 
     local = SolisLocalTransport(
         "127.0.0.1", 1, slave=1, register_map="string", inverter_serial="L1", timeout=0.2, gap=0
@@ -712,7 +716,7 @@ async def test_offline_adopts_a_new_address_and_a_refused_port() -> None:
 
 async def test_bad_peer_frames(socket_enabled: None) -> None:
     """Wrong serial, a bad checksum and a mismatched MBAP transaction are dropped."""
-    from custom_components.solis.solarman import ModbusTcpClient, SolarmanClient
+    from custom_components.ha_solis.solarman import ModbusTcpClient, SolarmanClient
 
     async def _v5(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         await reader.read(128)

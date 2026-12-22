@@ -28,7 +28,7 @@ import time
 
 from aiohttp import web
 
-from custom_components.solis.solarman import (
+from custom_components.ha_solis.solarman import (
     build_response,
     crc16,
     logger_serial_of,

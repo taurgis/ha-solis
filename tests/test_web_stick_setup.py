@@ -25,8 +25,8 @@ from homeassistant.helpers import entity_registry as er, issue_registry as ir
 
 from .conftest import entry_data, entry_options
 from .flow_helpers import logger_form, start_user
-from custom_components.solis.const import DOMAIN, SOURCE_BOTH
-from custom_components.solis.diagnostics import async_get_config_entry_diagnostics
+from custom_components.ha_solis.const import DOMAIN, SOURCE_BOTH
+from custom_components.ha_solis.diagnostics import async_get_config_entry_diagnostics
 from mock_soliscloud.catalog import NORTH_SERIAL
 from mock_soliscloud.web_stick import WebStickEmulator, WebStickState
 
@@ -51,7 +51,7 @@ async def target(monkeypatch: pytest.MonkeyPatch, socket_enabled: None) -> Async
         return
     emulator = WebStickEmulator(WebStickState())
     await emulator.start()
-    monkeypatch.setattr("custom_components.solis.web_transport.WEB_PORT", emulator.port)
+    monkeypatch.setattr("custom_components.ha_solis.web_transport.WEB_PORT", emulator.port)
     try:
         yield Target("127.0.0.1", emulator.port, False)
     finally:

@@ -11,10 +11,10 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 from .test_web_stick import _cloud_snapshot
-from custom_components.solis import local_transport as lt
-from custom_components.solis.const import LOCAL_STATION
-from custom_components.solis.errors import SolisLoggerBusy
-from custom_components.solis.models import EpmSnapshot, SolisSnapshot
+from custom_components.ha_solis import local_transport as lt
+from custom_components.ha_solis.const import LOCAL_STATION
+from custom_components.ha_solis.errors import SolisLoggerBusy
+from custom_components.ha_solis.models import EpmSnapshot, SolisSnapshot
 
 
 class _ModbusSide:
@@ -80,8 +80,8 @@ async def test_a_logger_repair_from_before_a_reload_is_cleared(hass: Any) -> Non
     from homeassistant.helpers import issue_registry as ir
 
     from .test_coordinator import _entry, _issue_keys
-    from custom_components.solis.const import DOMAIN, ISSUE_LOGGER_LOCKED
-    from custom_components.solis.coordinator import SolisCoordinator
+    from custom_components.ha_solis.const import DOMAIN, ISSUE_LOGGER_LOCKED
+    from custom_components.ha_solis.coordinator import SolisCoordinator
 
     entry = _entry(hass)
     issue_id = f"{ISSUE_LOGGER_LOCKED}_{entry.entry_id}"
@@ -100,7 +100,7 @@ async def test_a_logger_repair_from_before_a_reload_is_cleared(hass: Any) -> Non
 
 def test_a_pending_alarm_that_ended_is_not_active() -> None:
     """The API's own sample: state 0 (pending) with an end time in the past."""
-    from custom_components.solis.parser import parse_alarm
+    from custom_components.ha_solis.parser import parse_alarm
 
     row = {
         "id": "-1",
@@ -124,8 +124,8 @@ def test_platform_error_codes_map_to_the_right_failure() -> None:
     """Code 1 is a retryable hiccup, 数据异常 the account fault, 429 a rate limit."""
     import pytest
 
-    from custom_components.solis.api import _raise_for_code
-    from custom_components.solis.errors import (
+    from custom_components.ha_solis.api import _raise_for_code
+    from custom_components.ha_solis.errors import (
         SolisDataError,
         SolisRateLimitError,
         SolisServerError,
@@ -141,7 +141,7 @@ def test_platform_error_codes_map_to_the_right_failure() -> None:
 
 def test_bracketed_time_zone_string() -> None:
     """stationDetail sends timeZoneStr as "(UTC+10:00)"."""
-    from custom_components.solis.parser import parse_offset_hours
+    from custom_components.ha_solis.parser import parse_offset_hours
 
     assert parse_offset_hours("(UTC+10:00)") == 10.0
     assert parse_offset_hours("(UTC-03:30)") == -3.5
@@ -155,8 +155,8 @@ async def test_the_first_entry_keeps_a_shared_plant(hass: Any) -> None:
 
     from homeassistant.helpers import entity_registry as er
 
-    from custom_components.solis.const import DOMAIN
-    from custom_components.solis.sensor import _owned
+    from custom_components.ha_solis.const import DOMAIN
+    from custom_components.ha_solis.sensor import _owned
 
     cloud, _donor = _cloud()
     station = cloud.stations[0]
@@ -183,7 +183,7 @@ async def test_the_first_entry_keeps_a_shared_plant(hass: Any) -> None:
 
 async def test_v5_frames_that_are_not_inverter_data_are_skipped() -> None:
     """A reply with frame type 1 (the logger itself) is skipped, like pysolarmanv5."""
-    from custom_components.solis.solarman import SolarmanClient, build_response, crc16
+    from custom_components.ha_solis.solarman import SolarmanClient, build_response, crc16
     from mock_soliscloud.stick import SERIAL
 
     body = bytes((1, 4, 2)) + (1234).to_bytes(2, "big")
@@ -199,8 +199,8 @@ async def test_v5_frames_that_are_not_inverter_data_are_skipped() -> None:
 
 async def test_modbus_tcp_header_close_and_socket_error() -> None:
     """EOF mid-header is a closed logger; an OSError goes through classify_io."""
-    from custom_components.solis.errors import SolisLoggerOffline
-    from custom_components.solis.solarman import ModbusTcpClient
+    from custom_components.ha_solis.errors import SolisLoggerOffline
+    from custom_components.ha_solis.solarman import ModbusTcpClient
 
     client = ModbusTcpClient("127.0.0.1", port=502, timeout=1)
     reader = asyncio.StreamReader()
@@ -218,7 +218,7 @@ async def test_modbus_tcp_header_close_and_socket_error() -> None:
 
 def test_detach_device_before_2026_8_removes_the_entry_only() -> None:
     """Older cores keep the device and drop this entry from it."""
-    from custom_components.solis import migration
+    from custom_components.ha_solis import migration
 
     registry = MagicMock()
     with (

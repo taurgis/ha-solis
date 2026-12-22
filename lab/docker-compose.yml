@@ -22,7 +22,7 @@ services:
       - "8123:8123"
     volumes:
       - ha_config:/config
-      - ../custom_components/solis:/config/custom_components/solis:ro
+      - ../custom_components/ha_solis:/config/custom_components/ha_solis:ro
     depends_on:
       - mock
 

@@ -14,29 +14,29 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
-from custom_components.solis.api import SolisCloudClient
-from custom_components.solis.const import DOMAIN
-from custom_components.solis.errors import (
+from custom_components.ha_solis.api import SolisCloudClient
+from custom_components.ha_solis.const import DOMAIN
+from custom_components.ha_solis.errors import (
     SolisAuthError,
     SolisClockError,
     SolisCloudError,
     SolisServerError,
 )
-from custom_components.solis.migration import (
+from custom_components.ha_solis.migration import (
     LEGACY_LABELS,
     async_migrate_entity_ids,
     legacy_unique_id,
 )
-from custom_components.solis.models import snapshot_from_dict, snapshot_to_dict
-from custom_components.solis.parser import (
+from custom_components.ha_solis.models import snapshot_from_dict, snapshot_to_dict
+from custom_components.ha_solis.parser import (
     parse_epm,
     parse_inverter,
     parse_station,
     plant_zone_name,
     resolve_zone,
 )
-from custom_components.solis.transport import SolisCloudTransport
-from custom_components.solis.units import to_identity
+from custom_components.ha_solis.transport import SolisCloudTransport
+from custom_components.ha_solis.units import to_identity
 from mock_soliscloud.app import MockState, _details
 from mock_soliscloud.catalog import (
     BARN,
@@ -259,7 +259,7 @@ def test_mock_catalog_matches_the_capture_shapes() -> None:
 
 def test_new_fields_survive_storage() -> None:
     """Stored snapshots keep the totals and the plant zone."""
-    from custom_components.solis.models import SolisSnapshot
+    from custom_components.ha_solis.models import SolisSnapshot
 
     snapshot = SolisSnapshot(
         stations=(parse_station(stations()[0], station_details()[NORTH], None),),

@@ -12,12 +12,12 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 
-from custom_components.solis.const import DOMAIN
-from custom_components.solis.entity import _attach_via, inverter_device
-from custom_components.solis.errors import SolisAuthError, SolisCloudError
-from custom_components.solis.migration import async_migrate_entity_ids, device_for_identifier
-from custom_components.solis.models import InverterSnapshot
-from custom_components.solis.parser import (
+from custom_components.ha_solis.const import DOMAIN
+from custom_components.ha_solis.entity import _attach_via, inverter_device
+from custom_components.ha_solis.errors import SolisAuthError, SolisCloudError
+from custom_components.ha_solis.migration import async_migrate_entity_ids, device_for_identifier
+from custom_components.ha_solis.models import InverterSnapshot
+from custom_components.ha_solis.parser import (
     extract_records,
     local_date,
     page_count,
@@ -31,7 +31,7 @@ from custom_components.solis.parser import (
     resolve_zone,
     unit_was_power_on_energy,
 )
-from custom_components.solis.transport import SolisCloudTransport
+from custom_components.ha_solis.transport import SolisCloudTransport
 
 
 class _Client:
@@ -216,15 +216,15 @@ def test_old_home_assistant_uses_via_device_tuple() -> None:
     inverter = parse_inverter({"sn": "SN", "stationId": "s1", "name": "Inv"})
     assert isinstance(inverter, InverterSnapshot)
     with (
-        patch("custom_components.solis.entity.MAJOR_VERSION", 2025),
-        patch("custom_components.solis.entity.MINOR_VERSION", 10),
+        patch("custom_components.ha_solis.entity.MAJOR_VERSION", 2025),
+        patch("custom_components.ha_solis.entity.MINOR_VERSION", 10),
     ):
         info = inverter_device(inverter, "North", "device-id")
     assert info["via_device"] == (DOMAIN, "station:s1")  # type: ignore[typeddict-item]
     bare: dict[str, Any] = {}
     with (
-        patch("custom_components.solis.entity.MAJOR_VERSION", 2026),
-        patch("custom_components.solis.entity.MINOR_VERSION", 8),
+        patch("custom_components.ha_solis.entity.MAJOR_VERSION", 2026),
+        patch("custom_components.ha_solis.entity.MINOR_VERSION", 8),
     ):
         _attach_via(bare, "s1", None)  # type: ignore[arg-type]
     assert "via_device_id" not in bare
@@ -243,7 +243,7 @@ async def test_migration_ignores_other_platforms_and_unmapped_plants(
         unique_id="SN1Roof_Energy_Today",
         config_entry=entry,
     )
-    from custom_components.solis.migration import legacy_unique_id
+    from custom_components.ha_solis.migration import legacy_unique_id
 
     plant = legacy_unique_id("SN1", "Roof", "Daily On-grid Energy")
     registry.async_get_or_create(
@@ -291,7 +291,7 @@ async def test_user_can_remove_a_device_the_cloud_dropped(
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    from custom_components.solis import async_remove_config_entry_device
+    from custom_components.ha_solis import async_remove_config_entry_device
 
     devices = dr.async_get(hass)
     live = device_for_identifier(devices, (DOMAIN, "inverter:1011A021B150001"), entry.entry_id)

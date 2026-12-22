@@ -19,8 +19,8 @@ from homeassistant.helpers import entity_registry as er, issue_registry as ir
 
 from .conftest import entry_data, entry_options
 from .flow_helpers import logger_form, pick, start_user
-from custom_components.solis.cloud_fill import fill_from_cloud, match_inverter
-from custom_components.solis.const import (
+from custom_components.ha_solis.cloud_fill import fill_from_cloud, match_inverter
+from custom_components.ha_solis.const import (
     DOMAIN,
     LOGGER_WEB,
     REASON_SILENT,
@@ -31,14 +31,14 @@ from custom_components.solis.const import (
     SOURCE_LOCAL,
     WEB_DEFAULT_PASSWORD,
 )
-from custom_components.solis.coordinator import SolisCoordinator
-from custom_components.solis.errors import (
+from custom_components.ha_solis.coordinator import SolisCoordinator
+from custom_components.ha_solis.errors import (
     SolisCloudError,
     SolisLoggerAuthError,
     SolisLoggerBusy,
     SolisLoggerOffline,
 )
-from custom_components.solis.local_transport import (
+from custom_components.ha_solis.local_transport import (
     LoggerProbe,
     LoggerRequest,
     SolisPriorityTransport,
@@ -49,16 +49,16 @@ from custom_components.solis.local_transport import (
     needs_stable_id,
     parse_logger_form,
 )
-from custom_components.solis.loggers import detection_code, detection_why, spec_for
-from custom_components.solis.loggers.web import (
+from custom_components.ha_solis.loggers import detection_code, detection_why, spec_for
+from custom_components.ha_solis.loggers.web import (
     WebStickClient,
     is_solis_web_banner,
     parse_collector,
     parse_inverter,
 )
-from custom_components.solis.models import SolisSnapshot
-from custom_components.solis.registers import decode_string
-from custom_components.solis.web_transport import SolisWebTransport, probe_web
+from custom_components.ha_solis.models import SolisSnapshot
+from custom_components.ha_solis.registers import decode_string
+from custom_components.ha_solis.web_transport import SolisWebTransport, probe_web
 from mock_soliscloud.stick import captured_registers
 from mock_soliscloud.web_stick import WebStickEmulator
 
@@ -380,7 +380,7 @@ async def test_auto_detect_needs_a_solis_page(
     with pytest.raises(SolisLoggerOffline) as s2:
         await _auto_web(request, silent)
     assert s2.value is silent
-    monkeypatch.setattr("custom_components.solis.web_transport.WEB_PORT", stick.port)
+    monkeypatch.setattr("custom_components.ha_solis.web_transport.WEB_PORT", stick.port)
     found = await identify_logger(LoggerRequest("127.0.0.1", timeout=2))
     assert found.kind == LOGGER_WEB
     assert found.inverter_serial == "1031000000000001"
@@ -594,7 +594,7 @@ async def test_entry_publishes_the_stick_and_hides_the_password(
     hass: HomeAssistant, stick: WebStickEmulator
 ) -> None:
     """A saved entry reads the page. Diagnostics keep the password out."""
-    from custom_components.solis.diagnostics import async_get_config_entry_diagnostics
+    from custom_components.ha_solis.diagnostics import async_get_config_entry_diagnostics
 
     entry = MockConfigEntry(
         domain=DOMAIN,

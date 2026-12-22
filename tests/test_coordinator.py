@@ -13,9 +13,9 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import UpdateFailed
 
-from custom_components.solis.const import DOMAIN
-from custom_components.solis.coordinator import SolisCoordinator
-from custom_components.solis.errors import (
+from custom_components.ha_solis.const import DOMAIN
+from custom_components.ha_solis.coordinator import SolisCoordinator
+from custom_components.ha_solis.errors import (
     SolisAuthError,
     SolisClockError,
     SolisCloudError,
@@ -23,7 +23,7 @@ from custom_components.solis.errors import (
     SolisServerError,
     SolisTimeoutError,
 )
-from custom_components.solis.models import SolisSnapshot
+from custom_components.ha_solis.models import SolisSnapshot
 
 
 class _Scripted:
@@ -155,7 +155,7 @@ async def test_coordinator_logs_failure_and_recovery_once(
         await coordinator.async_refresh()
         await coordinator.async_refresh()
     failures = [
-        record for record in caplog.records if "Error fetching solis data" in record.message
+        record for record in caplog.records if "Error fetching ha_solis data" in record.message
     ]
     recovered = [record for record in caplog.records if "recovered" in record.message]
     assert len(failures) == 1
@@ -240,7 +240,7 @@ async def test_storage_failure_does_not_fail_a_good_poll(hass: HomeAssistant) ->
 
 
 def _stored_snapshot() -> SolisSnapshot:
-    from custom_components.solis.models import InverterSnapshot
+    from custom_components.ha_solis.models import InverterSnapshot
 
     now = datetime.now(UTC)
     inverter = InverterSnapshot(
@@ -293,7 +293,7 @@ def _stored_snapshot() -> SolisSnapshot:
 
 async def test_restart_while_offline_restores_stored_energy(hass: HomeAssistant) -> None:
     """A night-time restart publishes zero power and the stored lifetime total."""
-    from custom_components.solis.errors import SolisLoggerOffline
+    from custom_components.ha_solis.errors import SolisLoggerOffline
 
     entry = _entry(hass)
     first = SolisCoordinator(hass, entry, _Scripted([_stored_snapshot()]))
@@ -307,7 +307,7 @@ async def test_restart_while_offline_restores_stored_energy(hass: HomeAssistant)
 
 async def test_restart_while_gateway_is_down_holds_power(hass: HomeAssistant) -> None:
     """A down gateway after restart keeps the last power sample."""
-    from custom_components.solis.errors import SolisLoggerBusy
+    from custom_components.ha_solis.errors import SolisLoggerBusy
 
     entry = _entry(hass)
     first = SolisCoordinator(hass, entry, _Scripted([_stored_snapshot()]))

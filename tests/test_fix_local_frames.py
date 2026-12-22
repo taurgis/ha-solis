@@ -9,21 +9,21 @@ import time
 
 import pytest
 
-from custom_components.solis.const import (
+from custom_components.ha_solis.const import (
     REASON_TIMEOUT,
     REASON_WRONG_PROTOCOL,
     REASON_WRONG_SLAVE,
 )
-from custom_components.solis.errors import SolisLoggerOffline
-from custom_components.solis.local_transport import (
+from custom_components.ha_solis.errors import SolisLoggerOffline
+from custom_components.ha_solis.local_transport import (
     SolisLocalTransport,
     _detect_map,
     _scan_slaves,
     _serial_once,
     probe_logger,
 )
-from custom_components.solis.loggers.rtu import RtuTcpClient, find_rtu, rtu_request
-from custom_components.solis.registers import (
+from custom_components.ha_solis.loggers.rtu import RtuTcpClient, find_rtu, rtu_request
+from custom_components.ha_solis.registers import (
     _serial_hex,
     decode_hybrid,
     decode_string,
@@ -33,7 +33,7 @@ from custom_components.solis.registers import (
     s16,
     serial_from_words,
 )
-from custom_components.solis.solarman import (
+from custom_components.ha_solis.solarman import (
     ModbusException,
     ModbusTcpClient,
     SolarmanClient,
@@ -398,7 +398,7 @@ async def test_v5_skips_stray_frames_and_answers_heartbeats(
     socket_enabled: None, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Old replies, another logger and a heartbeat come first; the real reply still wins."""
-    monkeypatch.setattr("custom_components.solis.solarman.random.randrange", lambda *_: 0x42)
+    monkeypatch.setattr("custom_components.ha_solis.solarman.random.randrange", lambda *_: 0x42)
     seen: list[bytes] = []
 
     async def _stick(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:

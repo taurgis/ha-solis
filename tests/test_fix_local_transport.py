@@ -11,8 +11,8 @@ from typing import Any
 
 import pytest
 
-from custom_components.solis import local_transport as lt
-from custom_components.solis.const import (
+from custom_components.ha_solis import local_transport as lt
+from custom_components.ha_solis.const import (
     LOGGER_MBTCP,
     LOGGER_S2,
     REASON_CLOSED,
@@ -20,20 +20,20 @@ from custom_components.solis.const import (
     REASON_TCP_DISABLED,
     REASON_TIMEOUT,
 )
-from custom_components.solis.errors import (
+from custom_components.ha_solis.errors import (
     SolisLoggerAuthError,
     SolisLoggerBusy,
     SolisLoggerOffline,
 )
-from custom_components.solis.local_transport import (
+from custom_components.ha_solis.local_transport import (
     SolisLocalTransport,
     SolisPriorityTransport,
     _asleep_inverter,
     _cloud_donor,
     asleep_snapshot,
 )
-from custom_components.solis.models import InverterSnapshot, SolisSnapshot
-from custom_components.solis.solarman import Stick
+from custom_components.ha_solis.models import InverterSnapshot, SolisSnapshot
+from custom_components.ha_solis.solarman import Stick
 from mock_soliscloud.stick import SERIAL, StickEmulator, StickState
 
 OURS = "1031000000000001"

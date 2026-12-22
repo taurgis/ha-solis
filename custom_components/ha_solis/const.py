@@ -4,7 +4,11 @@ from __future__ import annotations
 
 from datetime import timedelta
 
-DOMAIN = "solis"
+DOMAIN = "ha_solis"
+# Domain used by ha-solis through v0.7.1 and by hultenvp/solis-sensor.
+LEGACY_DOMAIN = "solis"
+# Written onto a new entry only while a user-confirmed import is finishing.
+CONF_IMPORT_FROM = "import_from_entry_id"
 
 CONF_API_URL = "api_url"
 CONF_KEY_ID = "key_id"

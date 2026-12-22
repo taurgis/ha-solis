@@ -18,9 +18,10 @@ rules:
       home-assistant/brands custom_integrations/solis, copied here unchanged.
       No @2x files ship: there are no high-DPI originals, and the brands
       guidelines reject upscaled images. Home Assistant 2026.3+ loads
-      custom_components/solis/brand/ locally. Older cores use the brands CDN,
-      which serves the same icon and logo. core_integrations/solis does not
-      exist; this domain is a custom integration.
+      custom_components/ha_solis/brand/ locally. Older cores use the brands CDN.
+      The published brands path is still custom_integrations/solis until a
+      brands pull request adds custom_integrations/ha_solis. core_integrations
+      does not ship this domain; it is a custom integration.
   common-modules:
     status: done
     comment: >-
@@ -147,7 +148,7 @@ rules:
   test-coverage:
     status: done
     comment: >-
-      CI fails unless every module under custom_components/solis is above
+      CI fails unless every module under custom_components/ha_solis is above
       95 percent. config_flow.py is held to 100 percent separately.
 
   # Gold
@@ -282,6 +283,6 @@ rules:
   strict-typing:
     status: done
     comment: >-
-      CI runs mypy --strict on custom_components/solis. py.typed marks the
+      CI runs mypy --strict on custom_components/ha_solis. py.typed marks the
       package. There is no separate library. A custom integration is not
       listed in core's .strict-typing file.

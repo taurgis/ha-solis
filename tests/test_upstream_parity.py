@@ -20,17 +20,17 @@ from .test_fix_runtime_entities import (
     _setup,
     _Transport,
 )
-from custom_components.solis.cloud_fill import fill_from_cloud
-from custom_components.solis.const import DOMAIN
-from custom_components.solis.migration import async_migrate_entity_ids, legacy_unique_id
-from custom_components.solis.models import (
+from custom_components.ha_solis.cloud_fill import fill_from_cloud
+from custom_components.ha_solis.const import DOMAIN
+from custom_components.ha_solis.migration import async_migrate_entity_ids, legacy_unique_id
+from custom_components.ha_solis.models import (
     Phase,
     snapshot_from_dict,
     snapshot_to_dict,
 )
-from custom_components.solis.parser import parse_inverter
-from custom_components.solis.sensor import _phase_value
-from custom_components.solis.units import to_volt_amperes
+from custom_components.ha_solis.parser import parse_inverter
+from custom_components.ha_solis.sensor import _phase_value
+from custom_components.ha_solis.units import to_volt_amperes
 
 _DETAIL: dict[str, Any] = {
     **_CAPTURE_DISCHARGE,

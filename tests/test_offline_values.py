@@ -24,9 +24,9 @@ from .test_fix_runtime_entities import (
     _setup,
     _Transport,
 )
-from custom_components.solis.const import DOMAIN
-from custom_components.solis.models import InverterSnapshot, Phase, PvString
-from custom_components.solis.sensor import _inverter_value, _phase_value, _string_value
+from custom_components.ha_solis.const import DOMAIN
+from custom_components.ha_solis.models import InverterSnapshot, Phase, PvString
+from custom_components.ha_solis.sensor import _inverter_value, _phase_value, _string_value
 
 PRODUCED = ("ac_power", "battery_power", "battery_current", "backup_power", "smart_load_power")
 MEASURED = (

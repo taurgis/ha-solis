@@ -127,7 +127,7 @@ def _config_dir(source: str) -> Path:
     config = Path(tempfile.mkdtemp(prefix="ha-solis-lab-"))
     (config / "configuration.yaml").write_text(
         "default_config:\nlogger:\n  default: warning\n"
-        "  logs:\n    custom_components.solis: info\n",
+        "  logs:\n    custom_components.ha_solis: info\n",
         encoding="utf-8",
     )
     _install(config, source)
@@ -135,19 +135,30 @@ def _config_dir(source: str) -> Path:
 
 
 def _install(config: Path, source: str) -> None:
-    destination = config / "custom_components" / "solis"
+    destination = config / "custom_components" / "ha_solis"
     # Home Assistant runs as root and writes __pycache__ into the mounted tree.
     if destination.exists():
         subprocess.run(["sudo", "rm", "-rf", str(destination)], check=True)
     if source == "main":
-        archive = subprocess.check_output(
-            ["git", "archive", "origin/main", "custom_components/solis"], cwd=ROOT
-        )
+        archive = b""
+        for folder in ("custom_components/ha_solis", "custom_components/solis"):
+            try:
+                archive = subprocess.check_output(
+                    ["git", "archive", "origin/main", folder], cwd=ROOT
+                )
+                break
+            except subprocess.CalledProcessError:
+                continue
+        if not archive:
+            raise SystemExit("origin/main has neither custom_components/ha_solis nor solis")
         with tarfile.open(fileobj=io.BytesIO(archive)) as bundle:
             bundle.extractall(config)
+        extracted = config / "custom_components" / "solis"
+        if extracted.exists() and not destination.exists():
+            extracted.rename(destination)
         return
     shutil.copytree(
-        ROOT / "custom_components" / "solis",
+        ROOT / "custom_components" / "ha_solis",
         destination,
         ignore=lambda _path, names: {name for name in names if name == "__pycache__"},
     )
@@ -196,7 +207,7 @@ def _flow(base: str, token: str, fields: dict[str, Any]) -> dict[str, Any]:
     status, started = CHECK._http(
         "POST",
         f"{base}/api/config/config_entries/flow",
-        {"handler": "solis", "show_advanced_options": False},
+        {"handler": "ha_solis", "show_advanced_options": False},
         token=token,
     )
     if status != 200 or not isinstance(started, dict):
@@ -312,7 +323,7 @@ def _stored_kind(config: Path, host: str) -> str | None:
             raw = json.loads(path.read_text(encoding="utf-8"))
             for entry in raw.get("data", {}).get("entries", []):
                 data = entry.get("data") or {}
-                if entry.get("domain") == "solis" and data.get("logger_host") == host:
+                if entry.get("domain") == "ha_solis" and data.get("logger_host") == host:
                     kind = data.get("logger_kind")
                     if kind:
                         return str(kind)
@@ -472,7 +483,7 @@ def _restart_and_diagnostics(
         if status != 200 or not isinstance(entries, list):
             raise CHECK.CheckError(f"could not list entries: {status}")
         solar = next(
-            item for item in entries if isinstance(item, dict) and item.get("domain") == "solis"
+            item for item in entries if isinstance(item, dict) and item.get("domain") == "ha_solis"
         )
         entry_id = str(solar.get("entry_id") or "")
         diag_status = 0

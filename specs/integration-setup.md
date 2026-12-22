@@ -17,11 +17,14 @@ documentation for users is `docs/configuration.md`.
 
 ## Entry lifecycle
 
-- **Setup** builds the transport from entry data (see the architecture's
+- **Setup** finishes a user-confirmed import when the new entry still
+  carries the import marker (re-key registries, remove the old `solis`
+  entry), then builds the transport from entry data (see the architecture's
   transport modes), creates the coordinator, runs the first refresh, migrates
   devices and legacy entity ids, detaches the shared `station:local`
   placeholder plant older releases registered, then forwards the `sensor`
-  and `binary_sensor` platforms. Any failure in the first refresh closes the
+  and `binary_sensor` platforms. `async_setup` only refreshes the repair
+  that points at the import flow. Any failure in the first refresh closes the
   transport; `ConfigEntryAuthFailed` passes through as is, anything else
   that is not ready is `ConfigEntryNotReady`.
 - **Unload** closes the transport. Open repairs stay until their condition
@@ -42,7 +45,10 @@ documentation for users is `docs/configuration.md`.
 ## Flows
 
 - **User flow.** The first step is a menu: `cloud` (SolisCloud only),
-  `local` (local stick only) or `both` (local stick with SolisCloud backup).
+  `local` (local stick only), `both` (local stick with SolisCloud backup) or
+  `import_legacy` (import a leftover `solis` setup). Import lists leftover
+  entries when there is more than one, asks the user to confirm, and
+  creates the `ha_solis` entry. Nothing is imported until that confirm.
   Cloud asks for API URL, key id and secret, then the plants to poll; `both`
   continues into the logger step after the plants. The `logger` step asks
   for the logger kind (Auto-detect by default), address (a dropdown of

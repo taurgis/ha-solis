@@ -11,7 +11,7 @@ depends-on: [cloud-transport, local-transport]
 
 Let the integration be developed and checked without a Solis account or the
 loggers the maintainer does not own. Nothing here ships in
-`custom_components/solis`.
+`custom_components/ha_solis`.
 
 | Tool | Purpose |
 | --- | --- |
@@ -40,6 +40,6 @@ loggers the maintainer does not own. Nothing here ships in
 
 ## Boundary
 
-- May import from `custom_components/solis`; the package never imports from
+- May import from `custom_components/ha_solis`; the package never imports from
   `tools/` or `scripts/`.
 - Never tags or publishes a release from a pull request.

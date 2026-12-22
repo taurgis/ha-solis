@@ -9,7 +9,7 @@ from aiohttp import web
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.solis.const import DOMAIN
+from custom_components.ha_solis.const import DOMAIN
 from mock_soliscloud.app import MockState, create_app
 from mock_soliscloud.catalog import KEY_ID, SECRET
 from mock_soliscloud.web_stick import WebStickEmulator, WebStickState

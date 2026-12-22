@@ -4,7 +4,7 @@
 #   HA_VERSION=2026.11.1 HA_CONFIG=/tmp/ha-solis-lab \
 #     docker compose -f tools/lab/docker-compose.yml up -d
 #
-# HA_CONFIG must already contain configuration.yaml and custom_components/solis.
+# HA_CONFIG must already contain configuration.yaml and custom_components/ha_solis.
 
 services:
   homeassistant:

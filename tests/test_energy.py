@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from custom_components.solis.energy import consider_energy
-from custom_components.solis.parser import local_date, plant_period_start, resolve_zone
+from custom_components.ha_solis.energy import consider_energy
+from custom_components.ha_solis.parser import local_date, plant_period_start, resolve_zone
 
 
 def test_lifetime_total_ignores_null_zero_and_dips() -> None:

@@ -25,38 +25,40 @@ from homeassistant.helpers import (
 from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC
 
 from .conftest import mock_entry
-from custom_components.solis import _store_inverter_serial, _store_logger_host, _store_text
-from custom_components.solis.binary_sensor import SolisAlarmBinarySensor
-from custom_components.solis.const import (
+from .flow_helpers import import_legacy
+from custom_components.ha_solis import _store_inverter_serial, _store_logger_host, _store_text
+from custom_components.ha_solis.binary_sensor import SolisAlarmBinarySensor
+from custom_components.ha_solis.const import (
     DATA_DEGRADED,
     DOMAIN,
+    LEGACY_DOMAIN,
     LOCAL_STATION,
     REASON_GATEWAY,
     REASON_WEB_AUTH,
     SOURCE_BOTH,
     SOURCE_LOCAL,
 )
-from custom_components.solis.coordinator import SolisCoordinator
-from custom_components.solis.diagnostics import async_get_config_entry_diagnostics
-from custom_components.solis.entity import collector_device, epm_device
-from custom_components.solis.errors import (
+from custom_components.ha_solis.coordinator import SolisCoordinator
+from custom_components.ha_solis.diagnostics import async_get_config_entry_diagnostics
+from custom_components.ha_solis.entity import collector_device, epm_device
+from custom_components.ha_solis.errors import (
     SolisAuthError,
     SolisLoggerAuthError,
     SolisLoggerBusy,
     SolisLoggerOffline,
 )
-from custom_components.solis.local_transport import asleep_snapshot, local_snapshot
-from custom_components.solis.models import (
+from custom_components.ha_solis.local_transport import asleep_snapshot, local_snapshot
+from custom_components.ha_solis.models import (
     CollectorSnapshot,
     EpmSnapshot,
     InverterSnapshot,
     Phase,
     SolisSnapshot,
 )
-from custom_components.solis.sensor import _BATTERY, _INVERTER, _REPORTED
-from mock_soliscloud.catalog import NORTH_SERIAL
+from custom_components.ha_solis.sensor import _BATTERY, _INVERTER, _REPORTED
+from mock_soliscloud.catalog import KEY_ID, NORTH_SERIAL, SECRET
 
-PACKAGE = Path(__file__).parent.parent / "custom_components" / "solis"
+PACKAGE = Path(__file__).parent.parent / "custom_components" / "ha_solis"
 LOGGER_SERIAL = "1234567890"
 LOGGER_MAC = "BC54F9AABBCC"
 SERIAL = "1031000000000001"
@@ -144,7 +146,7 @@ def _local_entry(hass: HomeAssistant, **data: Any) -> MockConfigEntry:
 
 
 async def _setup(hass: HomeAssistant, entry: MockConfigEntry, transport: _Transport) -> None:
-    with patch("custom_components.solis._build_transport", return_value=transport):
+    with patch("custom_components.ha_solis._build_transport", return_value=transport):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
@@ -198,7 +200,7 @@ async def test_a_learned_serial_moves_ids_and_reloads_once(hass: HomeAssistant) 
     assert old_entity is not None
     first = entry.runtime_data
     transport.results = [_local()]
-    with patch("custom_components.solis._build_transport", return_value=transport):
+    with patch("custom_components.ha_solis._build_transport", return_value=transport):
         _store_inverter_serial(hass, entry, SERIAL)
         await hass.async_block_till_done()
     assert entry.data["inverter_serial"] == SERIAL
@@ -216,14 +218,14 @@ async def test_migrations_run_at_setup_and_for_new_serials_only(
     _state, url = solis_server
     entry = mock_entry(url)
     entry.add_to_hass(hass)
-    with patch("custom_components.solis.async_migrate_entity_ids") as at_setup:
+    with patch("custom_components.ha_solis.async_migrate_entity_ids") as at_setup:
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
     assert at_setup.call_count == 1
     coordinator = entry.runtime_data
     with (
-        patch("custom_components.solis.sensor.async_migrate_entity_ids") as per_poll,
-        patch("custom_components.solis.sensor.async_migrate_devices") as devices,
+        patch("custom_components.ha_solis.sensor.async_migrate_entity_ids") as per_poll,
+        patch("custom_components.ha_solis.sensor.async_migrate_devices") as devices,
     ):
         await coordinator.async_refresh()
         await coordinator.async_refresh()
@@ -264,21 +266,22 @@ async def test_migrated_control_notice_survives_a_restart(
 ) -> None:
     """The one-off migration notice is persistent, read-only, and linked to the docs."""
     _state, url = solis_server
-    entry = MockConfigEntry(
-        domain=DOMAIN,
+    legacy = MockConfigEntry(
+        domain=LEGACY_DOMAIN,
         data={
             "portal_domain": url,
-            "portal_key_id": "key",
-            "portal_secret": "secret",
+            "portal_key_id": KEY_ID,
+            "portal_secret": SECRET,
             "portal_plant_id": "1900000000000001001",
             "portal_control_api": True,
             "name": "Roof",
         },
         version=1,
     )
-    entry.add_to_hass(hass)
-    await hass.config_entries.async_setup(entry.entry_id)
+    legacy.add_to_hass(hass)
+    done = await import_legacy(hass)
     await hass.async_block_till_done()
+    entry = done["result"]
     issue = _issues(hass)[f"legacy_control_{entry.entry_id}"]
     assert issue.is_fixable is False
     assert issue.is_persistent is True

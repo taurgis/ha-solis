@@ -22,7 +22,7 @@ stick by serial and MAC.
 pysolarmanv5 3.0.6 is the maintained codec and it still targets Python 3.8.
 It is synchronous, it depends on `umodbus`, and it owns the socket. The
 coordinator needs one async socket that stays open and waits between reads,
-so the codec in `custom_components/solis/solarman.py` is the small V5 subset
+so the codec in `custom_components/ha_solis/solarman.py` is the small V5 subset
 this integration needs. The manifest requirements stay empty.
 
 IGEN does not publish a runnable LSW-3 or LSE-3 firmware image, and the

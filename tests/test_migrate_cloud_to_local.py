@@ -12,13 +12,14 @@ from typing import Any
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 
-from .flow_helpers import logger_form, pick
-from custom_components.solis.const import DOMAIN
-from custom_components.solis.migration import legacy_unique_id
+from .flow_helpers import import_legacy, logger_form, pick
+from custom_components.ha_solis.const import DOMAIN, LEGACY_DOMAIN
+from custom_components.ha_solis.migration import legacy_unique_id
 from mock_soliscloud import catalog
 from mock_soliscloud.catalog import KEY_ID, NORTH, SECRET
 from mock_soliscloud.stick import (
@@ -57,7 +58,7 @@ def _north_registers() -> dict[int, int]:
 
 def _legacy_entry(url: str, refresh: int = 300) -> MockConfigEntry:
     return MockConfigEntry(
-        domain=DOMAIN,
+        domain=LEGACY_DOMAIN,
         data={
             "portal_domain": url,
             "portal_username": "owner",
@@ -76,14 +77,14 @@ def _legacy_rows(hass: HomeAssistant, entry: MockConfigEntry) -> tuple[str, dict
     registry = er.async_get(hass)
     device = dr.async_get(hass).async_get_or_create(
         config_entry_id=entry.entry_id,
-        identifiers={(DOMAIN, f"{NORTH_SERIAL}_SolisCloud")},
+        identifiers={(LEGACY_DOMAIN, f"{NORTH_SERIAL}_SolisCloud")},
         name="Solis",
     )
     entity_ids: dict[str, str] = {}
     for key, label in (*INVERTER_LABELS.items(), PLANT_LABEL):
         row = registry.async_get_or_create(
             domain="sensor",
-            platform=DOMAIN,
+            platform=LEGACY_DOMAIN,
             unique_id=legacy_unique_id(NORTH_SERIAL, "Solis", label),
             config_entry=entry,
             device_id=device.id,
@@ -93,8 +94,18 @@ def _legacy_rows(hass: HomeAssistant, entry: MockConfigEntry) -> tuple[str, dict
     return device.id, entity_ids
 
 
-async def _add_stick(hass: HomeAssistant, entry: MockConfigEntry) -> dict[str, Any]:
-    menu = await entry.start_reconfigure_flow(hass)
+async def _start_reconfigure(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, Any]:
+    """Open reconfigure on a real config entry created by the import flow."""
+    return dict(
+        await hass.config_entries.flow.async_init(
+            DOMAIN,
+            context={"source": "reconfigure", "entry_id": entry.entry_id},
+        )
+    )
+
+
+async def _add_stick(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, Any]:
+    menu = await _start_reconfigure(hass, entry)
     assert menu["menu_options"] == ["reconfigure_cloud", "stations", "logger"]
     form = await pick(hass, menu["flow_id"], "logger")
     assert form["step_id"] == "logger"
@@ -106,8 +117,8 @@ async def _add_stick(hass: HomeAssistant, entry: MockConfigEntry) -> dict[str, A
     return dict(done)
 
 
-async def _switch(hass: HomeAssistant, entry: MockConfigEntry, source: str) -> None:
-    menu = await entry.start_reconfigure_flow(hass)
+async def _switch(hass: HomeAssistant, entry: ConfigEntry, source: str) -> None:
+    menu = await _start_reconfigure(hass, entry)
     assert "connection" in menu["menu_options"]
     form = await pick(hass, menu["flow_id"], "connection")
     done = await hass.config_entries.flow.async_configure(form["flow_id"], {"source": source})
@@ -121,16 +132,19 @@ async def test_migrated_cloud_entry_moves_to_both_then_local(
 ) -> None:
     """Legacy ids and devices survive cloud → cloud + local → local → cloud."""
     _state, url = solis_server
-    entry = _legacy_entry(url)
-    entry.add_to_hass(hass)
-    inverter_device, entity_ids = _legacy_rows(hass, entry)
+    legacy = _legacy_entry(url)
+    legacy.add_to_hass(hass)
+    inverter_device, entity_ids = _legacy_rows(hass, legacy)
     registry = er.async_get(hass)
     devices = dr.async_get(hass)
 
-    assert await hass.config_entries.async_setup(entry.entry_id)
+    done = await import_legacy(hass)
     await hass.async_block_till_done()
+    assert done["type"] is FlowResultType.CREATE_ENTRY
+    entry = done["result"]
     assert entry.version == 3
     assert entry.data["source"] == "cloud"
+    assert hass.config_entries.async_get_entry(legacy.entry_id) is None
     plant_entity = entity_ids.pop(PLANT_LABEL[0])
     plant_row = registry.async_get(plant_entity)
     assert plant_row is not None
@@ -199,10 +213,11 @@ async def test_a_chosen_poll_interval_survives_adding_a_stick(
 ) -> None:
     """Only the cloud default moves to the local default; a custom interval stays."""
     _state, url = solis_server
-    entry = _legacy_entry(url, refresh=120)
-    entry.add_to_hass(hass)
-    assert await hass.config_entries.async_setup(entry.entry_id)
+    legacy = _legacy_entry(url, refresh=120)
+    legacy.add_to_hass(hass)
+    done = await import_legacy(hass)
     await hass.async_block_till_done()
+    entry = done["result"]
     assert entry.options["scan_interval"] == 120
     emulator = StickEmulator(StickState(tcp_port=8899, registers=_north_registers()))
     await emulator.start()
@@ -221,15 +236,16 @@ async def test_a_cloud_read_still_prunes_a_dropped_plant(
 ) -> None:
     """Keeping cloud devices on a local read does not stop a cloud read from pruning."""
     _state, url = solis_server
-    entry = _legacy_entry(url)
-    entry.add_to_hass(hass)
+    legacy = _legacy_entry(url)
+    legacy.add_to_hass(hass)
     devices = dr.async_get(hass)
     gone = devices.async_get_or_create(
-        config_entry_id=entry.entry_id,
-        identifiers={(DOMAIN, "station:1900000000000009999")},
+        config_entry_id=legacy.entry_id,
+        identifiers={(LEGACY_DOMAIN, "station:1900000000000009999")},
         name="Sold plant",
     )
-    assert await hass.config_entries.async_setup(entry.entry_id)
+    done = await import_legacy(hass)
     await hass.async_block_till_done()
+    entry = done["result"]
     assert devices.async_get(gone.id) is None
     await hass.config_entries.async_unload(entry.entry_id)

@@ -27,7 +27,6 @@ from homeassistant.config_entries import (
     ConfigFlowResult,
     OptionsFlowWithReload,
 )
-from homeassistant.const import CONF_NAME
 from homeassistant.core import callback
 from homeassistant.data_entry_flow import section
 from homeassistant.helpers import config_validation as cv, selector
@@ -38,10 +37,10 @@ from .api import SolisCloudClient
 from .const import (
     CONF_API_URL,
     CONF_ENDPOINT_INTERVAL,
+    CONF_IMPORT_FROM,
     CONF_INVERTER_SERIAL,
     CONF_KEY_ID,
     CONF_KEY_SECRET,
-    CONF_LEGACY_NAME,
     CONF_LOGGER_HOST,
     CONF_LOGGER_KIND,
     CONF_LOGGER_MAC,
@@ -79,6 +78,13 @@ from .errors import (
     SolisClockError,
     SolisCloudError,
     SolisTimeoutError,
+)
+from .import_legacy import (
+    convert_legacy_entry,
+    entry_label,
+    importable_entries,
+    imported_unique_id,
+    migrate_entry_data,
 )
 from .local_transport import (
     LoggerProbe,
@@ -263,7 +269,63 @@ class SolisConfigFlow(ConfigFlow, domain=DOMAIN):
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask how Home Assistant reads the inverter."""
-        return self.async_show_menu(step_id="user", menu_options=["cloud", "local", "both"])
+        return self.async_show_menu(
+            step_id="user", menu_options=["cloud", "local", "both", "import_legacy"]
+        )
+
+    async def async_step_import_legacy(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Pick a previous Solis or solis-sensor entry to import."""
+        entries = importable_entries(self.hass)
+        if not entries:
+            return self.async_abort(reason="nothing_to_import")
+        choices = {entry.entry_id: entry_label(entry) for entry in entries}
+        if user_input is not None:
+            chosen = str(user_input.get("entry_id") or "")
+            if chosen not in choices:
+                return self.async_abort(reason="nothing_to_import")
+            self._pending_updates = {"entry_id": chosen}
+            return await self.async_step_import_confirm()
+        if len(entries) == 1:
+            self._pending_updates = {"entry_id": entries[0].entry_id}
+            return await self.async_step_import_confirm()
+        schema = vol.Schema({vol.Required("entry_id"): vol.In(choices)})
+        return self.async_show_form(step_id="import_legacy", data_schema=_schema(schema))
+
+    async def async_step_import_confirm(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Confirm the import. Nothing is moved until the user submits."""
+        entry_id = str(self._pending_updates.get("entry_id") or "")
+        old = self.hass.config_entries.async_get_entry(entry_id)
+        importable = {item.entry_id for item in importable_entries(self.hass)}
+        if old is None or old.entry_id not in importable:
+            return self.async_abort(reason="nothing_to_import")
+        if user_input is not None:
+            if not user_input.get("confirm"):
+                return self.async_abort(reason="import_cancelled")
+            return await self._async_import_confirmed(old)
+        return self.async_show_form(
+            step_id="import_confirm",
+            data_schema=_schema(vol.Schema({vol.Required("confirm", default=False): bool})),
+            description_placeholders={"name": entry_label(old)},
+        )
+
+    async def _async_import_confirmed(self, old: ConfigEntry) -> ConfigFlowResult:
+        """Create the new entry. Setup re-keys registries and removes the old one."""
+        unique = imported_unique_id(old)
+        existing = self.hass.config_entries.async_entry_for_domain_unique_id(DOMAIN, unique)
+        if existing is not None:
+            if existing.data.get(CONF_IMPORT_FROM) == old.entry_id:
+                await self.hass.config_entries.async_setup(existing.entry_id)
+                return self.async_abort(reason="import_finished")
+            return self.async_abort(reason="already_configured")
+        data, options, _version, _had_control = convert_legacy_entry(old)
+        data[CONF_IMPORT_FROM] = old.entry_id
+        await self.async_set_unique_id(unique)
+        self._abort_if_unique_id_configured()
+        return self.async_create_entry(title=old.title, data=data, options=options)
 
     async def async_step_local(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Local stick only. No SolisCloud key."""
@@ -1071,34 +1133,5 @@ def _info(discovery: Any, key: str) -> Any:
     return getattr(discovery, key, "")
 
 
-def migrate_entry_data(
-    data: Mapping[str, Any], options: Mapping[str, Any]
-) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Convert a solis-sensor 4.x config entry into this integration's shape."""
-    station_id = data.get("portal_plant_id")
-    station_ids = (
-        [str(station_id)] if station_id not in (None, "") else list(data.get(CONF_STATION_IDS, []))
-    )
-    new_data = {
-        CONF_API_URL: _normalize_url(
-            str(data.get("portal_domain") or data.get(CONF_API_URL) or DEFAULT_API_URL)
-        ),
-        CONF_KEY_ID: str(data.get("portal_key_id") or data.get(CONF_KEY_ID) or ""),
-        CONF_KEY_SECRET: str(data.get("portal_secret") or data.get(CONF_KEY_SECRET) or ""),
-        CONF_STATION_IDS: station_ids,
-        CONF_LEGACY_NAME: str(data.get(CONF_NAME) or data.get(CONF_LEGACY_NAME) or "Solis"),
-    }
-    new_options = {
-        CONF_SCAN_INTERVAL: int(
-            data.get("refresh_ok") or options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
-        ),
-        CONF_REQUEST_TIMEOUT: int(
-            data.get("request_timeout")
-            or options.get(CONF_REQUEST_TIMEOUT, DEFAULT_REQUEST_TIMEOUT)
-        ),
-        CONF_ENDPOINT_INTERVAL: float(
-            options.get(CONF_ENDPOINT_INTERVAL, DEFAULT_ENDPOINT_INTERVAL)
-        ),
-        CONF_TIME_ZONE: str(options.get(CONF_TIME_ZONE, "")),
-    }
-    return new_data, new_options
+# Re-exported for tests that imported the converter from the config flow.
+__all__ = ["SolisConfigFlow", "SolisOptionsFlow", "migrate_entry_data"]

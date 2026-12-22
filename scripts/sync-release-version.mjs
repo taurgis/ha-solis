@@ -10,7 +10,7 @@ const nextVersion = packageJson.version;
 const manifestPath = path.join(
   repoRoot,
   "custom_components",
-  "solis",
+  "ha_solis",
   "manifest.json",
 );
 const manifestContents = await readFile(manifestPath, "utf8");

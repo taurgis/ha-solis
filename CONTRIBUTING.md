@@ -10,11 +10,11 @@ python3.14 -m venv .venv
 .venv/bin/pip install -r requirements_test.txt
 .venv/bin/ruff check custom_components tests tools scripts
 .venv/bin/ruff format --check custom_components tests tools scripts
-.venv/bin/mypy --strict custom_components/solis
-.venv/bin/pytest --cov=custom_components/solis --cov-fail-under=95
+.venv/bin/mypy --strict custom_components/ha_solis
+.venv/bin/pytest --cov=custom_components/ha_solis --cov-fail-under=95
 .venv/bin/python scripts/check_module_coverage.py
 .venv/bin/python -m coverage report \
-  --include='custom_components/solis/config_flow.py' --fail-under=100
+  --include='custom_components/ha_solis/config_flow.py' --fail-under=100
 ```
 
 `pre-commit` runs ruff.
@@ -25,7 +25,7 @@ Every pull request must pass:
 
 - ruff lint and `ruff format --check` on `custom_components`, `tests`,
   `tools` and `scripts`;
-- `mypy --strict` on `custom_components/solis`;
+- `mypy --strict` on `custom_components/ha_solis`;
 - pytest with at least 95% coverage overall, at least 95% for every module
   (`scripts/check_module_coverage.py`), and 100% for `config_flow.py`;
 - hassfest and the HACS validation action;
